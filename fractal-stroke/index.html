@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractal Stroke</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b12; color: #cfcfe0;
+    font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  h1 { font-size: 18px; font-weight: 500; margin: 0; letter-spacing: 0.04em; opacity: 0.8; }
+  canvas { touch-action: none; display: block; border-radius: 6px; cursor: crosshair; }
+  .controls { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; justify-content: center; }
+  button, select { background: #1c1c28; color: #cfcfe0; border: 1px solid #33334a; border-radius: 6px;
+    padding: 6px 10px; font: inherit; cursor: pointer; }
+  button:hover, select:hover { background: #26263a; }
+  input[type=range] { width: 180px; }
+  input[type=range]:disabled { opacity: 0.4; }
+  #info { min-width: 220px; opacity: 0.75; }
+</style>
+</head>
+<body>
+<h1>Fractal Stroke</h1>
+<canvas id="box"></canvas>
+<div class="controls">
+  <select id="preset" aria-label="Preset"></select>
+  <label for="depth">Depth</label>
+  <input id="depth" type="range" min="0" max="4" value="1" disabled>
+  <span id="info">Draw from the left point to the right point.</span>
+  <button id="clear">Clear</button>
+</div>
+
+<script>
+(() => {
+  // ---- constants -------------------------------------------------------
+  const PTS = 10;             // resampled points in a drawn stroke
+  const SEG_CAP = 200000;     // max segments the browser will draw
+
+  // Presets. `fixed` is a generator given in the local frame (start 0, end 1),
+  // flattened as [x0, y0, x1, y1, ...]. A null `fixed` uses the drawn stroke.
+  // `alt` mirrors every other copy, which the dragon curve needs.
+  const PRESETS = {
+    stroke:   { label: 'Your stroke',     fixed: null, alt: false },
+    mirrored: { label: 'Mirrored stroke', fixed: null, alt: true },
+    koch:     { label: 'Koch-style',      fixed: [0, 0, 1 / 3, 0, 0.5, Math.sqrt(3) / 6, 2 / 3, 0, 1, 0], alt: false },
+    dragon:   { label: 'Dragon curve',    fixed: [0, 0, 0.5, 0.5, 1, 0], alt: true },
+  };
+
+  // ---- DOM -------------------------------------------------------------
+  const canvas = document.getElementById('box');
+  const ctx = canvas.getContext('2d');
+  const presetSel = document.getElementById('preset');
+  const slider = document.getElementById('depth');
+  const info = document.getElementById('info');
+  const clearBtn = document.getElementById('clear');
+
+  for (const key of Object.keys(PRESETS)) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = PRESETS[key].label;
+    presetSel.appendChild(opt);
+  }
+
+  // ---- state -----------------------------------------------------------
+  let current = 'stroke';   // selected preset
+  let active = false;       // false = box is empty (after Clear, or before any choice)
+  let strokeGen = null;     // generator from the player's last drawn stroke
+  const fixedCache = {};    // flattened fixed generators, built on demand
+  let live = null;          // canvas-space points while the pointer is down
+  let drawing = false;
+  let S = 0;                // box size in CSS pixels
+  let M = 0;                // margin from the box edge
+  let dpr = 1;
+
+  const startPt = () => ({ x: M, y: S / 2 });
+  const endPt = () => ({ x: S - M, y: S / 2 });
+
+  function activeGen() {
+    if (!active) return null;
+    const p = PRESETS[current];
+    if (!p.fixed) return strokeGen;
+    if (!fixedCache[current]) fixedCache[current] = Float64Array.from(p.fixed);
+    return fixedCache[current];
+  }
+
+  // Largest depth whose segment count (ratio^(depth+1)) stays under the cap.
+  function maxDepthFor(ratio) {
+    if (ratio < 2) return 0;   // a ratio of 1 never grows, so it would loop forever
+    let d = 0;
+    while (Math.pow(ratio, d + 2) <= SEG_CAP) d++;
+    return d;
+  }
+
+  // ---- layout ----------------------------------------------------------
+  function layout() {
+    const avail = Math.min(window.innerWidth - 32, window.innerHeight - 170);
+    S = Math.max(240, Math.floor(avail));
+    M = 0.08 * S;
+    dpr = window.devicePixelRatio || 1;
+    canvas.style.width = S + 'px';
+    canvas.style.height = S + 'px';
+    canvas.width = Math.round(S * dpr);
+    canvas.height = Math.round(S * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+
+  // ---- stroke -> generator ----------------------------------------------
+  // Resample a polyline to `count` points spaced evenly by arc length.
+  function resample(pts, count) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    }
+    const total = cum[cum.length - 1];
+    if (total < 1e-6) return null;
+    const out = [];
+    let seg = 0;
+    for (let k = 0; k < count; k++) {
+      const t = (total * k) / (count - 1);
+      while (seg < pts.length - 2 && cum[seg + 1] < t) seg++;
+      const segLen = cum[seg + 1] - cum[seg];
+      const u = segLen > 0 ? (t - cum[seg]) / segLen : 0;
+      out.push({
+        x: pts[seg].x + (pts[seg + 1].x - pts[seg].x) * u,
+        y: pts[seg].y + (pts[seg + 1].y - pts[seg].y) * u,
+      });
+    }
+    return out;
+  }
+
+  // Map canvas points into the local frame where start = 0 and end = 1 (complex division).
+  function toGenerator(stroke) {
+    const s = startPt(), e = endPt();
+    const dx = e.x - s.x, dy = e.y - s.y;
+    const denom = dx * dx + dy * dy;
+    const g = new Float64Array(PTS * 2);
+    stroke.forEach((p, k) => {
+      const a = p.x - s.x, b = p.y - s.y;
+      g[2 * k] = (a * dx + b * dy) / denom;
+      g[2 * k + 1] = (b * dx - a * dy) / denom;
+    });
+    g[0] = 0; g[1] = 0;                             // start point exactly at 0
+    g[2 * (PTS - 1)] = 1; g[2 * (PTS - 1) + 1] = 0; // end point exactly at 1
+    return g;
+  }
+
+  // ---- fractal ----------------------------------------------------------
+  // Replace every segment of P with a scaled, rotated copy of the generator G.
+  // With alt, odd-numbered segments get a mirrored copy.
+  function expand(P, G, ratio, alt) {
+    const n = P.length / 2;
+    const out = new Float64Array(((n - 1) * ratio + 1) * 2);
+    let k = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const ax = P[2 * i], ay = P[2 * i + 1];
+      const dx = P[2 * i + 2] - ax, dy = P[2 * i + 3] - ay;
+      const sgn = alt && i % 2 === 1 ? -1 : 1;
+      for (let j = 0; j < ratio; j++) {
+        const gx = G[2 * j], gy = sgn * G[2 * j + 1];
+        out[k++] = ax + dx * gx - dy * gy;
+        out[k++] = ay + dx * gy + dy * gx;
+      }
+    }
+    out[k++] = P[2 * (n - 1)];
+    out[k++] = P[2 * (n - 1) + 1];
+    return out;
+  }
+
+  function polylineAt(depth, G) {
+    const ratio = G.length / 2 - 1;
+    const alt = PRESETS[current].alt;
+    let P = G;
+    for (let d = 0; d < depth; d++) P = expand(P, G, ratio, alt);
+    return P;
+  }
+
+  // Uniform scale + centre so the drawing fits the box.
+  function fitFor(P) {
+    let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+    for (let i = 0; i < P.length; i += 2) {
+      if (P[i] < minx) minx = P[i];
+      if (P[i] > maxx) maxx = P[i];
+      if (P[i + 1] < miny) miny = P[i + 1];
+      if (P[i + 1] > maxy) maxy = P[i + 1];
+    }
+    const bw = maxx - minx, bh = maxy - miny;
+    const avail = S - 2 * M;
+    let sc = Infinity;
+    if (bw > 1e-9) sc = Math.min(sc, avail / bw);
+    if (bh > 1e-9) sc = Math.min(sc, avail / bh);
+    if (!isFinite(sc)) sc = 1;
+    return { sc, cx: (minx + maxx) / 2, cy: (miny + maxy) / 2 };
+  }
+
+  // ---- drawing ----------------------------------------------------------
+  function drawPolyline(P, f) {
+    ctx.beginPath();
+    for (let i = 0; i < P.length; i += 2) {
+      const x = S / 2 + (P[i] - f.cx) * f.sc;
+      const y = S / 2 + (P[i + 1] - f.cy) * f.sc;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function drawMarkers() {
+    const s = startPt(), e = endPt();
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'hsl(180, 90%, 65%)';
+    ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText('start', s.x, s.y - 12);
+    ctx.fillStyle = 'hsl(300, 90%, 65%)';
+    ctx.beginPath(); ctx.arc(e.x, e.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText('end', e.x, e.y - 12);
+  }
+
+  // Keep the depth slider in step with the active generator.
+  function syncSlider() {
+    const G = activeGen();
+    const ratio = G ? G.length / 2 - 1 : PTS - 1;
+    slider.max = maxDepthFor(ratio);
+    if (Number(slider.value) > Number(slider.max)) slider.value = slider.max;
+    slider.disabled = !G;
+  }
+
+  function redraw() {
+    syncSlider();
+    ctx.fillStyle = '#0b0b12';
+    ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = '#2a2a3a';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, S - 1, S - 1);
+
+    const G = activeGen();
+    if (G) {
+      const depth = Number(slider.value);
+      const maxD = Number(slider.max) || 1;
+      const P = polylineAt(depth, G);
+      ctx.strokeStyle = `hsl(${180 + (120 * depth) / maxD}, 90%, 65%)`;
+      ctx.lineWidth = 1.5;
+      drawPolyline(P, fitFor(P));
+    }
+
+    if (live && live.length > 1) {
+      ctx.strokeStyle = '#cfcfe0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      live.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+    }
+
+    drawMarkers();
+    updateInfo();
+  }
+
+  function updateInfo() {
+    const G = activeGen();
+    if (!G) {
+      info.textContent = 'Draw from the left point to the right point, or pick a preset.';
+      return;
+    }
+    const ratio = G.length / 2 - 1;
+    const depth = Number(slider.value);
+    const segs = Math.pow(ratio, depth + 1);
+    info.textContent = `Depth ${depth} · ${segs.toLocaleString()} segments`;
+  }
+
+  // ---- pointer input ----------------------------------------------------
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = pos(e);
+    const s = startPt();
+    // A stroke only starts near the start point.
+    if (Math.hypot(p.x - s.x, p.y - s.y) > M) return;
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    live = [s, p];
+    redraw();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    live.push(pos(e));
+    redraw();
+  });
+
+  function finishStroke() {
+    if (!drawing) return;
+    drawing = false;
+    const pts = live;
+    live = null;
+    pts.push(endPt());                 // the last point joins the end point
+    const resampled = resample(pts, PTS);
+    if (resampled) {
+      strokeGen = toGenerator(resampled);
+      // Drawing switches away from a fixed preset to the player's own stroke.
+      if (PRESETS[current].fixed) current = 'stroke';
+      presetSel.value = current;
+      active = true;
+    }
+    redraw();
+  }
+
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', () => {
+    drawing = false;
+    live = null;
+    redraw();
+  });
+
+  // ---- controls ---------------------------------------------------------
+  presetSel.value = current;
+  presetSel.addEventListener('change', () => {
+    current = presetSel.value;
+    active = true;
+    redraw();
+  });
+
+  slider.addEventListener('input', redraw);
+
+  clearBtn.addEventListener('click', () => {
+    active = false;
+    strokeGen = null;
+    live = null;
+    drawing = false;
+    redraw();                 // slider keeps its value
+  });
+
+  window.addEventListener('resize', layout);
+  layout();
+})();
+</script>
+</body>
+</html>
