@@ -68,7 +68,8 @@
   const fixedCache = {};    // flattened fixed generators, built on demand
   let live = null;          // canvas-space points while the pointer is down
   let drawing = false;
-  let S = 0;                // box size in CSS pixels
+  let activePointer = null; // the pointer that started the current stroke
+  let S = 0;               // box size in CSS pixels
   let M = 0;                // margin from the box edge
   let dpr = 1;
 
@@ -93,6 +94,10 @@
 
   // ---- layout ----------------------------------------------------------
   function layout() {
+    // Live points are in the old pixel scale, so a stroke in progress is dropped.
+    drawing = false;
+    activePointer = null;
+    live = null;
     const avail = Math.min(window.innerWidth - 32, window.innerHeight - 170);
     S = Math.max(240, Math.floor(avail));
     M = 0.08 * S;
@@ -274,18 +279,20 @@
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (drawing) return;      // one stroke at a time: ignore a second finger
     const p = pos(e);
     const s = startPt();
     // A stroke only starts near the start point.
     if (Math.hypot(p.x - s.x, p.y - s.y) > M) return;
     canvas.setPointerCapture(e.pointerId);
     drawing = true;
+    activePointer = e.pointerId;
     live = [s, p];
     redraw();
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
+    if (!drawing || e.pointerId !== activePointer) return;
     live.push(pos(e));
     redraw();
   });
@@ -293,6 +300,7 @@
   function finishStroke() {
     if (!drawing) return;
     drawing = false;
+    activePointer = null;
     const pts = live;
     live = null;
     pts.push(endPt());                 // the last point joins the end point
@@ -307,9 +315,13 @@
     redraw();
   }
 
-  canvas.addEventListener('pointerup', finishStroke);
-  canvas.addEventListener('pointercancel', () => {
+  canvas.addEventListener('pointerup', (e) => {
+    if (e.pointerId === activePointer) finishStroke();
+  });
+  canvas.addEventListener('pointercancel', (e) => {
+    if (e.pointerId !== activePointer) return;
     drawing = false;
+    activePointer = null;
     live = null;
     redraw();
   });
@@ -329,6 +341,7 @@
     strokeGen = null;
     live = null;
     drawing = false;
+    activePointer = null;
     redraw();                 // slider keeps its value
   });
 
