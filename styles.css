@@ -15,16 +15,21 @@
   --hold-fill: #2E7D32;
 }
 
+/* The page is a single screen: no scrolling of the document, and no bounce past the edges. */
 html, body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   background: var(--page-bg);
   color: var(--time-text);
   font-family: system-ui, sans-serif;
-  overflow-x: hidden;
+  /* Tab bar on top, tool below it. Only the drawing tools' area scrolls, so the page itself never does. */
+  display: flex;
+  flex-direction: column;
 }
 
 /* Stars: a small repeating field of dots, behind everything. No images are loaded. */
@@ -150,7 +155,7 @@ button, input {
 }
 
 .app {
-  min-height: calc(100dvh - var(--switcher-height));
+  min-height: 100%;
   box-sizing: border-box;
   padding: 12px;
   display: flex;
@@ -443,14 +448,22 @@ button, input {
 /* Tool switcher bar: one tab per tool, built by src/ui.js. */
 #switcher {
   display: flex;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 8px;
+  width: max-content;
+  max-width: 100%;
   height: var(--switcher-height);
   box-sizing: border-box;
   padding: 8px;
   background: var(--control-bg);
   border-bottom: 1px solid var(--control-border);
 }
+
+/* Icon tabs: 48px square, so the bar is narrow and stays clear of the planet at the top right. */
+#switcher button.tab { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
+#switcher .tab svg { width: 28px; height: 28px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 #switcher button[aria-pressed="true"] {
   background: var(--switch-active-bg);
@@ -459,6 +472,13 @@ button, input {
 }
 
 /* Letters and Shapes area. Scoped so it never touches the timer's own rules. */
+#tool-area {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 #tool-area:not([data-tool="timer"]) {
   box-sizing: border-box;
   padding: 12px;
@@ -467,8 +487,11 @@ button, input {
   align-items: center;
   gap: 12px;
   position: relative;
-  min-height: calc(100dvh - var(--switcher-height));
+  /* Fills the space under the tab bar. When the picker and controls are taller than a short screen,
+     this area scrolls on its own so the Parent button can always be reached. */
 }
+
+#switcher { flex: none; }
 
 #tool-area:not([data-tool="timer"]) * {
   box-sizing: border-box;
@@ -492,7 +515,15 @@ button, input {
 .mode-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .mode-row select { min-height: 48px; min-width: 48px; padding: 0 12px; font-size: 1rem; border: 2px solid var(--control-border); border-radius: 8px; background: var(--control-bg); color: var(--control-text); }
 .mode-row select[hidden] { display: none; }
-.pad { width: min(92vw, 420px); aspect-ratio: 1 / 1; border: 3px solid var(--control-border); border-radius: 12px; background: var(--control-bg); touch-action: none; display: block; }
+/* Ink colour: a round button beside Clear and Next shows the current colour. Tapping it opens a
+   modal over the page with the swatches, so the layout height does not change. */
+#tool-area:not([data-tool="timer"]) .ink-colour-btn { width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid var(--page-bg); box-shadow: 0 0 0 2px var(--control-border); }
+.ink-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 20, 0.7); }
+.ink-modal[hidden] { display: none; }
+.ink-modal-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; max-width: 320px; background: var(--control-bg); border: 2px solid var(--control-border); border-radius: 12px; }
+.ink-modal-title { margin: 0; font-weight: bold; color: var(--time-text); }
+.ink-colours { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 280px; }
+.pad { width: min(92vw, 420px, 50dvh); aspect-ratio: 1 / 1; border: 3px solid var(--control-border); border-radius: 12px; background: var(--control-bg); touch-action: none; display: block; }
 .reward { min-height: 56px; display: flex; align-items: center; gap: 8px; font-size: 1.6rem; font-weight: bold; color: var(--reward-text); }
 .reward canvas { width: 48px; height: 48px; }
 .parent { position: relative; align-self: flex-end; overflow: hidden; min-width: 120px; min-height: 48px; font-size: 0.9rem; background: var(--control-bg); border: 2px dashed var(--control-border); color: var(--control-text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
