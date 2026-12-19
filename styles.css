@@ -497,6 +497,10 @@ button, input {
 #tool-area[data-tool="pattern-pals"] { padding: 0; overflow: hidden; }
 #tool-area[data-tool="pattern-pals"] .game-frame { flex: 1 1 auto; align-self: stretch; width: 100%; min-height: 0; border: 0; display: block; }
 
+/* Fractal: the game is its own page (fractal-stroke/index.html) in a frame that fills the area. */
+#tool-area[data-tool="fractal"] { padding: 0; overflow: hidden; }
+#tool-area[data-tool="fractal"] .game-frame { flex: 1 1 auto; align-self: stretch; width: 100%; min-height: 0; border: 0; display: block; }
+
 #tool-area:not([data-tool="timer"]) * {
   box-sizing: border-box;
 }

@@ -9,7 +9,9 @@ export const TOOL_ICONS = Object.freeze({
   shapes: svg('<path d="M12 4L21 20H3Z"/>'),
   complex: svg('<path d="M3 11L12 4L21 11"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>'),
   // "What comes next?": circle, square, circle, then a dashed empty box for the missing piece.
-  'pattern-pals': svg('<circle cx="7" cy="7" r="4"/><rect x="13" y="3" width="8" height="8" rx="1"/><circle cx="7" cy="17" r="4"/><rect x="13" y="13" width="8" height="8" rx="1" stroke-dasharray="2.5 2.5"/>'),
+  'pattern-pals': svg('<circle cx="7" cy="7" r="4"/><rect x="13" y="3" width="8" height="8" rx="1"/><circle cx="7" cy="17" r="4"/>  <rect x="13" y="13" width="8" height="8" rx="1" stroke-dasharray="2.5 2.5"/>'),
+  // Fractal: a zigzag that repeats at a smaller scale.
+  fractal: svg('<path d="M3 18L7 12L9 15L12 8L15 15L17 12L21 18"/>'),
 })
 
 export function toolIcon(id) {
