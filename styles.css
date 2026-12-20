@@ -1163,6 +1163,23 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 #tool-area .game .ab-choice { min-width: 84px; min-height: 84px; padding: 0; border-radius: 22px; font-size: 2.8rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #FFD98A, #F0A83C); border: 2px solid #FFF0C8; box-shadow: 0 6px 0 #A8691A; }
 #tool-area .game .ab-choice.is-right { background: linear-gradient(180deg, #8FF0B0, #3CC46E); border-color: #D2FBE0; box-shadow: 0 6px 0 #1C7A42; }
 
+
+/* ---------- Sound Safari ---------- */
+#tool-area .game .ss-card { display: flex; align-items: center; gap: 12px; min-width: 150px; min-height: 110px; padding: 8px 22px; border-radius: 26px; background: linear-gradient(180deg, #FFFFFF, #DDE6FF); border: 3px solid #9EC9FF; box-shadow: 0 6px 0 #5A7BC0; animation: game-float 3s ease-in-out infinite; }
+#tool-area .game .ss-letter { font-size: 4.6rem; font-weight: 800; line-height: 1; color: #0B1026; }
+#tool-area .game .ss-speaker { font-size: 1.8rem; }
+#tool-area .game .ss-where { display: flex; align-items: center; gap: 6px; }
+#tool-area .game .ss-line { width: 70px; height: 6px; border-radius: 3px; background: #4A5788; }
+#tool-area .game .ss-dot { width: 18px; height: 18px; border-radius: 50%; background: #4A5788; }
+#tool-area .game .ss-where[data-where="first"] .ss-dot:first-child,
+#tool-area .game .ss-where[data-where="last"] .ss-dot:last-child { background: #FFD45C; box-shadow: 0 0 12px rgba(255, 212, 92, 0.8); }
+#tool-area .game .ss-grid { display: grid; grid-template-columns: repeat(2, 128px); gap: 16px; justify-content: center; }
+#tool-area .game .ss-grid[data-count="3"] { grid-template-columns: repeat(3, 104px); }
+#tool-area .game .ss-pic { min-width: 104px; min-height: 104px; padding: 0; font-size: 4rem; line-height: 1; border-radius: 26px; background: rgba(255, 255, 255, 0.07); border: 2px solid var(--control-border); }
+#tool-area .game .ss-grid[data-count="2"] .ss-pic { min-height: 128px; font-size: 4.8rem; }
+#tool-area .game .ss-grid.is-done .ss-pic { opacity: 0.35; }
+#tool-area .game .ss-grid.is-done .ss-pic.is-right { opacity: 1; border-color: #7BD88F; background: rgba(123, 216, 143, 0.18); animation: game-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .nebula,
   .stars,
