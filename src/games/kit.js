@@ -2,8 +2,9 @@
 // the end-of-round screen, and a frame-based wait (the app uses no timers).
 import { unlockSound, playCheer, playStep } from '../sound.js'
 import { stopSpeech } from './speech.js'
+import { ROUND_LENGTH } from './kit-constants.js'
 
-export const ROUND_LENGTH = 5
+export { ROUND_LENGTH }
 
 export function mk(tag, cls, text) {
   const e = document.createElement(tag)

@@ -1180,6 +1180,29 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 #tool-area .game .ss-grid.is-done .ss-pic { opacity: 0.35; }
 #tool-area .game .ss-grid.is-done .ss-pic.is-right { opacity: 1; border-color: #7BD88F; background: rgba(123, 216, 143, 0.18); animation: game-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 
+
+/* ---------- Switch Sort ---------- */
+#tool-area .game .sw-sign { display: flex; align-items: center; gap: 12px; min-width: 170px; min-height: 76px; padding: 8px 20px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 2px solid var(--control-border); }
+#tool-area .game .sw-sign.is-flip { animation: sw-flip 0.7s ease-in-out both; }
+#tool-area .game .sw-sign-icon { font-size: 2rem; }
+#tool-area .game .sw-q { font-size: 2.6rem; font-weight: 800; color: #FFD45C; padding: 0 20px; }
+#tool-area .game .sw-token { display: inline-block; width: 40px; height: 40px; flex: none; }
+#tool-area .game .sw-token.is-circle { border-radius: 50%; }
+#tool-area .game .sw-token.is-square { border-radius: 6px; }
+#tool-area .game .sw-token.is-blob { border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%; }
+#tool-area .game .sw-token.is-red { background: #E5484D; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2); }
+#tool-area .game .sw-token.is-blue { background: #3E8EF7; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2); }
+#tool-area .game .sw-token.is-white { background: transparent; border: 5px solid #F2F5FF; }
+#tool-area .game .sw-card-slot { display: flex; align-items: center; justify-content: center; min-height: 150px; }
+#tool-area .game .sw-token.sw-card { width: 120px; height: 120px; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .sw-token.sw-card.is-sorted.to-left { animation: sw-to-left 0.55s ease-in both; }
+#tool-area .game .sw-token.sw-card.is-sorted.to-right { animation: sw-to-right 0.55s ease-in both; }
+#tool-area .game .sw-bins { display: flex; gap: 22px; }
+#tool-area .game .sw-bin { display: flex; align-items: center; justify-content: center; min-width: 140px; min-height: 120px; padding: 0; border-radius: 10px 10px 34px 34px; background: linear-gradient(180deg, #2A3560, #1A2342); border: 3px solid #5A6798; border-top-width: 8px; box-shadow: 0 6px 0 #0F1530; }
+#tool-area .game .sw-bin .sw-token { width: 52px; height: 52px; }
+#tool-area .game .sw-bin.is-right { border-color: #7BD88F; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .sw-bin.is-hint { border-color: #FFD45C; animation: game-glow 1s ease-in-out 2; }
+
 @media (prefers-reduced-motion: reduce) {
   .nebula,
   .stars,
@@ -1480,4 +1503,18 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 @keyframes ab-lid-off {
   from { transform: translateY(0) rotate(0deg); opacity: 1; }
   to { transform: translateY(-80px) rotate(-20deg); opacity: 0; }
+}
+
+@keyframes sw-flip {
+  0% { transform: rotateX(0deg); }
+  50% { transform: rotateX(90deg) scale(1.1); }
+  100% { transform: rotateX(0deg); }
+}
+
+@keyframes sw-to-left {
+  to { transform: translate(-90px, 170px) scale(0.3); opacity: 0; }
+}
+
+@keyframes sw-to-right {
+  to { transform: translate(90px, 170px) scale(0.3); opacity: 0; }
 }

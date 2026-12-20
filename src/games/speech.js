@@ -27,7 +27,7 @@ export function say(...parts) {
   if (!s) return
   try {
     s.cancel()
-    for (const part of parts) {
+    for (const part of parts.filter((p) => p !== '' && p !== null && p !== undefined)) {
       const u = new window.SpeechSynthesisUtterance(String(part))
       u.rate = 0.8
       u.pitch = 1.1

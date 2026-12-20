@@ -9,6 +9,7 @@ import { soundTrainTool } from './sound-train/tool.js'
 import { quickLookTool } from './quick-look/tool.js'
 import { addItTool } from './add-it/tool.js'
 import { soundSafariTool } from './sound-safari/tool.js'
+import { switchSortTool } from './switch-sort/tool.js'
 
 registerTool(timerTool)
 registerTool(lettersTool)
@@ -21,3 +22,4 @@ registerTool(soundTrainTool)
 registerTool(quickLookTool)
 registerTool(addItTool)
 registerTool(soundSafariTool)
+registerTool(switchSortTool)

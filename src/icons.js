@@ -18,6 +18,8 @@ export const TOOL_ICONS = Object.freeze({
   'add-it': svg('<path d="M3 12h18l-2 8H5Z"/><path d="M8 12l3-4M16 12l-3-4"/><path d="M12 2v5M9.5 4.5h5"/>'),
   // Sound Safari: an ear.
   'sound-safari': svg('<path d="M6 9a6 6 0 0 1 12 0c0 4-4 5-4 8a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0c0 1.5-2 2-2 3.5"/>'),
+  // Switch Sort: two boxes with arrows swapping between them.
+  'switch-sort': svg('<rect x="2" y="14" width="8" height="7" rx="1"/><rect x="14" y="14" width="8" height="7" rx="1"/><path d="M6 10C6 5 18 5 18 10M15.5 8l2.5 2.5L20.5 8"/>'),
   // Sound Train: an engine and one car, on wheels.
   'sound-train': svg('<rect x="2" y="8" width="9" height="8" rx="1"/><path d="M4 8V5h4v3"/><rect x="13" y="10" width="9" height="6" rx="1"/><path d="M11 14h2"/><circle cx="5" cy="19" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="16" cy="19" r="2"/><circle cx="20" cy="19" r="2"/>'),
 })
