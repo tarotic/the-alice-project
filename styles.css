@@ -1116,6 +1116,20 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 #tool-area .game .st-tile { min-width: 76px; min-height: 76px; padding: 0; border-radius: 18px; font-size: 2.6rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #9EC9FF, #5A8EE0); border: 2px solid #D5E6FF; box-shadow: 0 6px 0 #34589B; }
 #tool-area .game .st-tile:active { box-shadow: 0 2px 0 #34589B; }
 
+
+/* ---------- Quick Look ---------- */
+#tool-area .game .ql-board { display: grid; grid-template-columns: repeat(3, 76px); grid-auto-rows: 76px; gap: 8px; padding: 14px; border-radius: 24px; background: rgba(255, 255, 255, 0.06); border: 2px solid var(--control-border); position: relative; }
+#tool-area .game .ql-board[data-layout="frame"] { grid-template-columns: repeat(5, 56px); grid-auto-rows: 56px; gap: 6px; }
+#tool-area .game .ql-board[data-layout="frame"] .ql-cell { border: 2px solid #4A5788; border-radius: 10px; font-size: 2.2rem; }
+#tool-area .game .ql-cell { display: flex; align-items: center; justify-content: center; font-size: 3rem; line-height: 1; }
+#tool-area .game .ql-cell.has-thing { animation: game-pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .ql-board.is-covered .ql-cell.has-thing { opacity: 0; animation: none; }
+#tool-area .game .ql-board.is-right { border-color: #7BD88F; animation: game-glow 1s ease-in-out 2; }
+#tool-area .game .ql-look { min-width: 72px; min-height: 60px; padding: 0 18px; font-size: 2rem; border-radius: 999px; }
+#tool-area .game .ql-choices { display: flex; gap: 16px; }
+#tool-area .game .ql-choice { min-width: 84px; min-height: 84px; padding: 0; border-radius: 22px; font-size: 2.8rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #FFD98A, #F0A83C); border: 2px solid #FFF0C8; box-shadow: 0 6px 0 #A8691A; }
+#tool-area .game .ql-choice.is-right { background: linear-gradient(180deg, #8FF0B0, #3CC46E); border-color: #D2FBE0; box-shadow: 0 6px 0 #1C7A42; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .nebula,
   .stars,
