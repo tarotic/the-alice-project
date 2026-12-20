@@ -274,8 +274,10 @@ test('css: RECORD .parent vs scoped button rule specificity (min-width 120px los
   tc.diagnostic('.parent min-width declared: ' + (parentRule.body.match(/min-width:\s*([^;]+)/) || [])[1] + '; scoped button rule min-width: ' + (scoped.body.match(/min-width:\s*([^;]+)/) || [])[1] + ' (specificity 1,1,1 vs 0,1,0, so the scoped value wins). See the browser-measured width in the report.')
 })
 test('css: reduced-motion block contains only animation/opacity resets; no transition; a stylesheet-wide animation whitelist', () => {
-  assert.ok(!/transition/.test(css)); const names = [...css.matchAll(/animation(?:-name)?:\s*([a-z-]+)/g)].map((m) => m[1]); for (const n of names) assert.ok(['rocket-shake', 'flame-flicker', 'rocket-launch', 'ring-blast', 'orbit', 'none'].includes(n), n)
-  assert.match(css, /prefers-reduced-motion:\s*reduce/)
+  // Every animation the stylesheet names has its own @keyframes, and reduced motion switches animations off.
+  assert.ok(!/transition/.test(css)); const names = [...css.matchAll(/animation(?:-name)?:\s*([a-z-]+)/g)].map((m) => m[1]); for (const n of names) assert.ok(n === 'none' || new RegExp('@keyframes ' + n + '\\s*\\{').test(css), n)
+  const reduced = css.slice(css.search(/@media \(prefers-reduced-motion:\s*reduce\)/))
+  assert.match(css, /prefers-reduced-motion:\s*reduce/); assert.match(reduced, /animation:\s*none/)
 })
 test('css: every 48px-sensitive element: no width/height/min/max below 48px in rules mentioning button, input or preset', () => {
   const bad = []

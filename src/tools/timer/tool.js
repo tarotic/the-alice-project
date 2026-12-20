@@ -1,7 +1,7 @@
 import { createTimer, setDuration, start, pause, resume, reset, tick, parseCustomDuration,
          justFinished, DEFAULT_DURATION_SECONDS } from '../../timer.js';
 import { getScreen } from '../../screen.js';
-import { getRingArc } from '../../views/ring.js';
+import { getRingArc, getRingHead } from '../../views/ring.js';
 import { RING_COLOURS, DEFAULT_RING_COLOUR } from '../../colours.js';
 import { unlockSound, playRing } from '../../sound.js';
 import { WHEEL_MINUTES_MAX, WHEEL_SECONDS_MAX, indexFromOffset, offsetFromIndex, clampIndex,
@@ -37,6 +37,7 @@ let pauseEl = null;
 let resumeEl = null;
 let resetEl = null;
 let rocketEl = null;
+let cometEl = null;
 let coloursEl = null;
 let presetButtons = [];
 let wheels = null;
@@ -91,6 +92,7 @@ function adopt() {
   resumeEl = $('resume-btn');
   resetEl = $('reset-btn');
   rocketEl = $('rocket');
+  cometEl = $('ring-comet');
   coloursEl = $('colours');
   presetButtons = Array.from(presetsEl.querySelectorAll('button'));
   buildSwatches();
@@ -160,16 +162,41 @@ function render() {
   doneEl.hidden = !s.showDone;
   arcEl.setAttribute('stroke-dasharray', getRingArc(s.fraction).dashArray);
   ringEl.classList.toggle('is-finished', s.ringTone === 'finished');
+  renderComet(s);
+  renderCountdown(s);
+  // One attribute drives the launch scene (smoke, pad, warp stars, sparks): see styles.css.
+  root.dataset.phase = s.rocketPhase;
   rocketEl.toggleAttribute('hidden', s.rocketPhase === 'hidden');
   rocketEl.classList.toggle('is-prep', s.rocketPhase === 'prep');
   rocketEl.classList.toggle('is-launch', s.rocketPhase === 'launch');
   presetsEl.hidden = !s.controls.presets;
   customEl.hidden = !s.controls.custom;
-  for (const b of presetButtons) b.disabled = s.durationLocked;
+  for (const b of presetButtons) {
+    b.disabled = s.durationLocked;
+    b.setAttribute('aria-pressed', String(Number(b.dataset.presetSeconds) * 1000 === timer.durationMs));
+  }
   startEl.hidden = !s.controls.start;
   pauseEl.hidden = !s.controls.pause;
   resumeEl.hidden = !s.controls.resume;
   resetEl.hidden = !s.controls.reset;
+}
+
+// The comet rides on the tip of the arc. It hides once the arc is gone.
+function renderComet(s) {
+  if (cometEl === null) return;
+  const head = getRingHead(s.fraction);
+  cometEl.setAttribute('transform', `translate(${head.x} ${head.y})`);
+  cometEl.toggleAttribute('hidden', !head.visible || s.status === 'finished');
+}
+
+// In the final 10 seconds the numbers pop once a second. Two identical animations take turns
+// (odd and even seconds), so each new second starts the pop again without touching layout.
+function renderCountdown(s) {
+  const counting = s.rocketPhase === 'prep';
+  const odd = counting && Number(s.timeText.slice(-1)) % 2 === 1;
+  timeEl.classList.toggle('is-final', s.rocketPhase === 'prep' || s.rocketPhase === 'ready');
+  timeEl.classList.toggle('tick-odd', odd);
+  timeEl.classList.toggle('tick-even', counting && !odd);
 }
 
 // Every timer change goes through here so the finish chime plays exactly once.

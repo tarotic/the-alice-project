@@ -12,6 +12,9 @@ export function drawInk(ctx, ink, sizePx) {
     const colour = (ink.colours && ink.colours[i]) || INK_COLOUR
     ctx.strokeStyle = colour
     ctx.fillStyle = colour
+    // A soft glow in the ink's own colour, drawn in the same pass as the line.
+    ctx.shadowColor = colour
+    ctx.shadowBlur = 3 * k
     if (s.length === 1) {
       ctx.beginPath()
       ctx.arc(s[0].x * k, s[0].y * k, 2.5 * k, 0, Math.PI * 2)

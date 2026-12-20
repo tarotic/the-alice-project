@@ -5,18 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractal Stroke</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0b12; color: #cfcfe0;
-    font-family: system-ui, sans-serif; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-  h1 { font-size: 18px; font-weight: 500; margin: 0; letter-spacing: 0.04em; opacity: 0.8; }
-  canvas { touch-action: none; display: block; border-radius: 6px; cursor: crosshair; }
-  .controls { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; justify-content: center; }
-  button, select { background: #1c1c28; color: #cfcfe0; border: 1px solid #33334a; border-radius: 6px;
-    padding: 6px 10px; font: inherit; cursor: pointer; }
-  button:hover, select:hover { background: #26263a; }
-  input[type=range] { width: 180px; }
+  html, body { margin: 0; height: 100%; color: #E4E8FF;
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+    background:
+      radial-gradient(1px 1px at 20px 30px, #FFFFFF, transparent),
+      radial-gradient(1.5px 1.5px at 140px 90px, #DDE6FF, transparent),
+      radial-gradient(1px 1px at 80px 170px, #FFFFFF, transparent),
+      radial-gradient(ellipse 60% 45% at 15% 80%, rgba(126, 72, 214, 0.28), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 90% 15%, rgba(0, 150, 210, 0.2), transparent 70%),
+      #0B1026;
+    background-size: 200px 200px, 200px 200px, 200px 200px, auto, auto, auto; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    -webkit-tap-highlight-color: transparent; }
+  h1 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #5CE1E6, #C38BFF, #FF6B9A); -webkit-background-clip: text; background-clip: text;
+    color: transparent; }
+  canvas { touch-action: none; display: block; border-radius: 20px; cursor: crosshair;
+    box-shadow: 0 0 0 2px #3D4A72, 0 0 30px rgba(110, 120, 255, 0.3); }
+  .controls { display: flex; align-items: center; gap: 12px; font-size: 15px; flex-wrap: wrap; justify-content: center; }
+  button, select { min-height: 48px; background: linear-gradient(180deg, #2A3560, #1A2342); color: #F2F5FF;
+    border: 2px solid #3D4A72; border-radius: 999px; padding: 0 18px; font: inherit; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 0 #0F1530; }
+  button:active, select:active { transform: translateY(3px); box-shadow: 0 1px 0 #0F1530; }
+  label { font-weight: 700; }
+  input[type=range] { width: 180px; height: 48px; accent-color: #C38BFF; }
   input[type=range]:disabled { opacity: 0.4; }
-  #info { min-width: 220px; opacity: 0.75; }
+  #info { min-width: 220px; opacity: 0.8; text-align: center; }
 </style>
 </head>
 <body>
@@ -35,6 +49,9 @@
   // ---- constants -------------------------------------------------------
   const PTS = 10;             // resampled points in a drawn stroke
   const SEG_CAP = 200000;     // max segments the browser will draw
+  const REVEAL_MS = 900;      // a new fractal draws itself in over this long
+  const GLOW_MAX_SEGS = 6000; // glow only small drawings; it is slow on big ones
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // Presets. `fixed` is a generator given in the local frame (start 0, end 1),
   // flattened as [x0, y0, x1, y1, ...]. A null `fixed` uses the drawn stroke.
@@ -72,6 +89,9 @@
   let S = 0;               // box size in CSS pixels
   let M = 0;                // margin from the box edge
   let dpr = 1;
+  let reveal = 1;           // 0..1: how much of the fractal is drawn so far
+  let revealStart = 0;
+  let rafId = 0;
 
   const startPt = () => ({ x: M, y: S / 2 });
   const endPt = () => ({ x: S - M, y: S / 2 });
@@ -199,26 +219,77 @@
   }
 
   // ---- drawing ----------------------------------------------------------
-  function drawPolyline(P, f) {
-    ctx.beginPath();
-    for (let i = 0; i < P.length; i += 2) {
-      const x = S / 2 + (P[i] - f.cx) * f.sc;
-      const y = S / 2 + (P[i + 1] - f.cy) * f.sc;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  // The fractal is drawn in rainbow bands along its length, from cyan through purple to pink.
+  // `upto` (0..1) draws only the first part, for the draw-in animation, and a bright pen dot
+  // marks where the drawing has got to.
+  function drawPolyline(P, f, upto) {
+    const n = P.length / 2;
+    const last = Math.max(1, Math.round((n - 1) * upto));
+    const bands = Math.min(60, last);
+    const glow = n < GLOW_MAX_SEGS;
+    const X = (i) => S / 2 + (P[2 * i] - f.cx) * f.sc;
+    const Y = (i) => S / 2 + (P[2 * i + 1] - f.cy) * f.sc;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let c = 0; c < bands; c++) {
+      const from = Math.floor((last * c) / bands);
+      const to = Math.floor((last * (c + 1)) / bands);
+      const hue = 180 + 150 * (from / Math.max(1, n - 1));
+      const colour = `hsl(${hue}, 95%, 66%)`;
+      ctx.strokeStyle = colour;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = glow ? 8 : 0;
+      ctx.beginPath();
+      ctx.moveTo(X(from), Y(from));
+      for (let i = from + 1; i <= to; i++) ctx.lineTo(X(i), Y(i));
+      ctx.stroke();
     }
-    ctx.stroke();
+    ctx.shadowBlur = 0;
+    if (upto < 1) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = '#FFFFFF';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(X(last), Y(last), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
   }
 
-  function drawMarkers() {
+  // The start and end points glow. While the box is empty they pulse, to show where to begin.
+  function drawMarkers(now) {
     const s = startPt(), e = endPt();
-    ctx.font = '12px system-ui, sans-serif';
+    const pulse = !activeGen() && !drawing && !reduceMotion ? (Math.sin(now / 300) + 1) / 2 : 0;
+    ctx.font = 'bold 13px ui-rounded, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'hsl(180, 90%, 65%)';
-    ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText('start', s.x, s.y - 12);
-    ctx.fillStyle = 'hsl(300, 90%, 65%)';
-    ctx.beginPath(); ctx.arc(e.x, e.y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText('end', e.x, e.y - 12);
+    for (const [p, hue, word] of [[s, 160, 'start'], [e, 320, 'end']]) {
+      const colour = `hsl(${hue}, 90%, 62%)`;
+      ctx.fillStyle = `hsla(${hue}, 90%, 62%, ${0.15 + 0.2 * pulse})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12 + 8 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colour;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillText(word, p.x, p.y - 20);
+    }
+  }
+
+  // ---- animation ---------------------------------------------------------
+  function frame(now) {
+    rafId = 0;
+    if (reveal < 1) reveal = Math.min(1, (now - revealStart) / REVEAL_MS);
+    redraw(now);
+    if (reveal < 1 || (!reduceMotion && !activeGen() && !drawing)) rafId = requestAnimationFrame(frame);
+  }
+
+  function animate() {
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
+  // A new fractal (new stroke, preset or depth) draws itself in, unless motion is reduced.
+  function startReveal() {
+    reveal = reduceMotion ? 1 : 0;
+    revealStart = performance.now();
+    animate();
   }
 
   // Keep the depth slider in step with the active generator.
@@ -230,33 +301,36 @@
     slider.disabled = !G;
   }
 
-  function redraw() {
+  function redraw(now = performance.now()) {
     syncSlider();
-    ctx.fillStyle = '#0b0b12';
+    const bg = ctx.createRadialGradient(S / 2, S * 0.4, 0, S / 2, S / 2, S * 0.75);
+    bg.addColorStop(0, '#1E2850');
+    bg.addColorStop(1, '#0B1026');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, S, S);
-    ctx.strokeStyle = '#2a2a3a';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, S - 1, S - 1);
 
     const G = activeGen();
     if (G) {
       const depth = Number(slider.value);
-      const maxD = Number(slider.max) || 1;
       const P = polylineAt(depth, G);
-      ctx.strokeStyle = `hsl(${180 + (120 * depth) / maxD}, 90%, 65%)`;
-      ctx.lineWidth = 1.5;
-      drawPolyline(P, fitFor(P));
+      ctx.lineWidth = depth >= 3 ? 1.5 : 2.5;
+      drawPolyline(P, fitFor(P), reveal);
     }
 
     if (live && live.length > 1) {
-      ctx.strokeStyle = '#cfcfe0';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.shadowColor = '#9FD8FF';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
       live.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.stroke();
+      ctx.shadowBlur = 0;
     }
 
-    drawMarkers();
+    drawMarkers(now);
     updateInfo();
   }
 
@@ -311,8 +385,10 @@
       if (PRESETS[current].fixed) current = 'stroke';
       presetSel.value = current;
       active = true;
+      startReveal();
     }
     redraw();
+    animate();
   }
 
   canvas.addEventListener('pointerup', (e) => {
@@ -324,6 +400,7 @@
     activePointer = null;
     live = null;
     redraw();
+    animate();
   });
 
   // ---- controls ---------------------------------------------------------
@@ -331,10 +408,10 @@
   presetSel.addEventListener('change', () => {
     current = presetSel.value;
     active = true;
-    redraw();
+    startReveal();
   });
 
-  slider.addEventListener('input', redraw);
+  slider.addEventListener('input', startReveal);
 
   clearBtn.addEventListener('click', () => {
     active = false;
@@ -342,11 +419,14 @@
     live = null;
     drawing = false;
     activePointer = null;
+    reveal = 1;
     redraw();                 // slider keeps its value
+    animate();                // the empty box pulses its start point again
   });
 
   window.addEventListener('resize', layout);
   layout();
+  animate();
 })();
 </script>
 </body>
