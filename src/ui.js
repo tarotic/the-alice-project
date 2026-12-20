@@ -2,10 +2,14 @@ import './tools/index.js'
 import { listTools } from './registry.js'
 import { createSwitchState, performSwitch } from './switcher.js'
 import { toolIcon } from './icons.js'
+import { shownTools, nextActive } from './settings.js'
+import { loadChoices, saveChoices } from './settings-store.js'
+import { mountSettings } from './settings-ui.js'
 
 const bar = document.getElementById('switcher')
 const toolArea = document.getElementById('tool-area')
 let state = createSwitchState()
+let choices = loadChoices()
 const buttons = new Map()
 
 function trySwitch(id) {
@@ -21,6 +25,14 @@ function trySwitch(id) {
 function refresh() {
   for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === state.activeId))
   toolArea.dataset.tool = state.activeId ?? ''
+}
+
+// Shows only the tabs the parent turned on, and moves off the current tab if it was turned off.
+function applyChoices() {
+  const shown = new Set(shownTools(listTools(), choices).map((t) => t.id))
+  for (const [id, b] of buttons) b.hidden = !shown.has(id)
+  const target = nextActive(listTools(), choices, state.activeId)
+  if (target !== null && target !== state.activeId) trySwitch(target)
 }
 
 for (const tool of listTools()) {
@@ -42,4 +54,17 @@ for (const tool of listTools()) {
   bar.appendChild(b)
 }
 
-trySwitch(listTools()[0].id)
+mountSettings({
+  bar,
+  tools: listTools(),
+  getChoices: () => choices,
+  onChange(next) {
+    choices = next
+    saveChoices(choices)
+    applyChoices()
+  },
+})
+
+applyChoices()
+// Fallback if nothing was picked above: the first tool (the timer).
+if (state.activeId === null) trySwitch(listTools()[0].id)

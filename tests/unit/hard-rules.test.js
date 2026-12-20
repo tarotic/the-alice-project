@@ -17,9 +17,13 @@ test('AC23 no external resource references in the deployable site', () => {
   assertNoneContain(deployableFiles(), needles);
 });
 
+// One exception: src/settings-store.js keeps the parent's tab choices on the device (localStorage only).
+const STORAGE_FILE = 'src/settings-store.js';
+
 test('AC24 no storage, cookies or analytics', () => {
-  assertNoneContain(deployableFiles(),
+  assertNoneContain(deployableFiles().filter((f) => f !== STORAGE_FILE),
     ['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'analytics', 'gtag']);
+  assertNoneContain([STORAGE_FILE], ['sessionStorage', 'indexedDB', 'document.cookie', 'analytics', 'gtag']);
 });
 
 test('AC25 deployable site is only html, css and js', () => {

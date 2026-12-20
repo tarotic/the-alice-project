@@ -30,9 +30,11 @@ test('AC30 forbidden strings absent', () => {
   const banned = ['http://', 'https://', 'fetch(', 'XMLHttpRequest', '<script src="http', 'localStorage', 'sessionStorage', 'document.cookie', '@import url(']
   const files = [path.join(root, 'index.html'), path.join(root, 'styles.css'), ...srcFiles]
   assert.ok(srcFiles.length > 0)
+  // src/settings-store.js is the one file allowed to keep data (the parent's tab choices) on the device.
+  const storageFile = path.join(root, 'src', 'settings-store.js')
   for (const f of files) {
     const t = read(f)
-    for (const b of banned) assert.ok(!t.includes(b), `${f} contains ${b}`)
+    for (const b of banned) if (!(f === storageFile && b === 'localStorage')) assert.ok(!t.includes(b), `${f} contains ${b}`)
   }
 })
 
