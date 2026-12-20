@@ -23,6 +23,8 @@ const motion = (query) => window.matchMedia(query);
 let timer = createTimer(DEFAULT_DURATION_SECONDS);
 let frameId = null;
 let ringColour = DEFAULT_RING_COLOUR;
+// The minute and second wheels open only after a tap on Custom; the four presets cover most uses.
+let customOpen = false;
 
 // Adopted markup (set once, on the first mount).
 let root = null;
@@ -40,6 +42,7 @@ let rocketEl = null;
 let cometEl = null;
 let coloursEl = null;
 let presetButtons = [];
+let customBtn = null;
 let wheels = null;
 
 // Per-mount values.
@@ -95,6 +98,12 @@ function adopt() {
   cometEl = $('ring-comet');
   coloursEl = $('colours');
   presetButtons = Array.from(presetsEl.querySelectorAll('button'));
+  customBtn = document.createElement('button');
+  customBtn.type = 'button';
+  customBtn.className = 'preset preset-custom';
+  customBtn.textContent = 'Custom';
+  customBtn.setAttribute('aria-expanded', 'false');
+  presetsEl.append(customBtn);
   buildSwatches();
   wheels = {
     min: makeWheel('wheel-min', 'list-min', WHEEL_MINUTES_MAX),
@@ -170,11 +179,14 @@ function render() {
   rocketEl.classList.toggle('is-prep', s.rocketPhase === 'prep');
   rocketEl.classList.toggle('is-launch', s.rocketPhase === 'launch');
   presetsEl.hidden = !s.controls.presets;
-  customEl.hidden = !s.controls.custom;
+  customEl.hidden = !s.controls.custom || !customOpen;
   for (const b of presetButtons) {
     b.disabled = s.durationLocked;
-    b.setAttribute('aria-pressed', String(Number(b.dataset.presetSeconds) * 1000 === timer.durationMs));
+    b.setAttribute('aria-pressed', String(!customOpen && Number(b.dataset.presetSeconds) * 1000 === timer.durationMs));
   }
+  customBtn.disabled = s.durationLocked;
+  customBtn.setAttribute('aria-pressed', String(customOpen));
+  customBtn.setAttribute('aria-expanded', String(customOpen));
   startEl.hidden = !s.controls.start;
   pauseEl.hidden = !s.controls.pause;
   resumeEl.hidden = !s.controls.resume;
@@ -247,8 +259,19 @@ function wire(signal) {
     w.el.addEventListener('scroll', () => onWheelScroll(w), { signal });
     w.el.addEventListener('keydown', (e) => onWheelKey(w, e), { signal });
   }
+  customBtn.addEventListener('click', () => {
+    customOpen = !customOpen;
+    render();
+    // The wheels were hidden, so put them on the current time now that they can be seen.
+    if (customOpen) {
+      syncWheelsToTimer();
+      // On a short screen the wheels open below the fold, so bring them into view.
+      if (typeof customEl.scrollIntoView === 'function') customEl.scrollIntoView({ block: 'nearest', behavior: scrollBehaviour(motion) });
+    }
+  }, { signal });
   for (const b of presetButtons) {
     b.addEventListener('click', () => {
+      customOpen = false;
       apply(setDuration(timer, Number(b.dataset.presetSeconds)));
       syncWheelsToTimer();
     }, { signal });

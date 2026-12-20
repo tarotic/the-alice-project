@@ -319,3 +319,25 @@ test('T12 old controls and the old pad are inert after a switch', () => {
   assert.equal(pendingRaf(), 0);
   timerTool.unmount();
 });
+
+test('T-custom the wheels open only from the Custom button, and a preset closes them again', () => {
+  tidy();
+  timerTool.mount(makeHost());
+  const customBtn = byId('presets').children.find((b) => b.textContent === 'Custom');
+  assert.ok(customBtn, 'Custom button after the four presets');
+  assert.equal(byId('custom').hidden, true, 'wheels start closed');
+  customBtn.fire('click');
+  assert.equal(byId('custom').hidden, false, 'Custom opens the wheels');
+  assert.equal(customBtn.getAttribute('aria-pressed'), 'true');
+  presetBtn(1).fire('click');
+  assert.equal(byId('custom').hidden, true, 'a preset closes them');
+  assert.equal(timerTool.getState().durationMs, 180000);
+  customBtn.fire('click');
+  click('start-btn');
+  assert.equal(byId('custom').hidden, true, 'hidden while running');
+  assert.equal(customBtn.disabled, true);
+  click('reset-btn');
+  assert.equal(byId('custom').hidden, false, 'still open after reset');
+  customBtn.fire('click');
+  timerTool.unmount();
+});
