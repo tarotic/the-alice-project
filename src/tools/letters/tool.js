@@ -1,5 +1,5 @@
 import { GLYPHS } from './glyphs.js'
-import { createLetterGame, currentGlyph, inkEvent, parentEvent, clearInk, goNext, setMode, isLetterDone } from './game.js'
+import { createLetterGame, stepCount, currentGlyph, inkEvent, parentEvent, clearInk, goNext, setMode, isLetterDone } from './game.js'
 import { MODE_OPTIONS, PICK_LETTERS } from './modes.js'
 import { holdProgress, insideRect } from './parent-hold.js'
 import { drawGuide } from './views/guide.js'
@@ -7,7 +7,7 @@ import { drawInk, INK_COLOUR } from './views/ink.js'
 import { holdProgressWidth } from './views/hold-progress.js'
 import { rewardView, drawRewardShape } from './views/reward.js'
 import { RING_COLOURS } from '../../colours.js'
-import { unlockSound, playCheer } from '../../sound.js'
+import { unlockSound, playCheer, playStep } from '../../sound.js'
 
 export function toGlyphSpace(clientX, clientY, rect) {
   if (!(rect.width > 0) || !(rect.height > 0)) return null
@@ -19,7 +19,9 @@ export function toGlyphSpace(clientX, clientY, rect) {
 // keep their colour, and no colour change touches the ink, the score or the parent hold.
 let inkColour = INK_COLOUR
 
-export function createTraceTool({ id, label, items, labelText, withModes = false }) {
+// `stepped`: the drawing is traced one stroke at a time, each new stroke shown on top of the
+// strokes already done (see createLetterGame).
+export function createTraceTool({ id, label, items, labelText, withModes = false, stepped = false }) {
   let controller = null
   let rafId = 0
   let holdRafId = 0
@@ -33,7 +35,7 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
       mountedHost = host
       controller = new AbortController()
       const signal = controller.signal
-      state = createLetterGame()
+      state = createLetterGame(undefined, { stepped })
 
       const mk = (tag, cls, text) => {
         const e = document.createElement(tag)
@@ -131,6 +133,7 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
       cheer.append(mk('span', 'cheer-star'))
       for (let i = 0; i < 10; i++) cheer.append(mk('span', 'cheer-spark'))
       let wasDone = false
+      let lastStep = 0
       host.replaceChildren(...head, labelEl, pad, actions, reward, parentBtn, modal, cheer)
 
       const ctx = pad.getContext('2d')
@@ -151,9 +154,10 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
         const size = pad.width
         ctx.clearRect(0, 0, size, size)
         const g = currentGlyph(state, items)
-        drawGuide(ctx, g, size)
+        drawGuide(ctx, g, size, stepped ? state.step : null)
         drawInk(ctx, state.ink, size)
-        labelEl.textContent = labelText(g)
+        const steps = stepped ? stepCount(state, items) : 0
+        labelEl.textContent = stepped ? `${labelText(g)} · ${Math.min(state.step + 1, steps)} of ${steps}` : labelText(g)
         if (modeSel) {
           modeSel.value = state.mode.kind
           letterSel.hidden = state.mode.kind !== 'pick'
@@ -166,6 +170,8 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
         nextBtn.disabled = !done
         cheer.hidden = !done
         if (done && !wasDone) playCheer()
+        else if (stepped && state.step > lastStep) playStep()
+        lastStep = stepped ? state.step : 0
         wasDone = done
         fill.style.width = holdProgressWidth(holdProgress(state.hold, performance.now()))
       }

@@ -80,3 +80,13 @@ export function playCheer() {
     // Sound is a bonus.
   }
 }
+
+// A single bright note when one step of a step-by-step drawing is finished.
+export function playStep() {
+  try {
+    if (!ctx || ctx.state !== 'running') return;
+    note(ctx.currentTime, 880, 0.25, 0.2);
+  } catch (e) {
+    // Sound is a bonus.
+  }
+}

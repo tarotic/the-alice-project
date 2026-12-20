@@ -9,8 +9,32 @@ export function nextLetter(index, list) {
   return (index + 1) % list.length
 }
 
-export function createLetterGame(mode = SEQUENCE_MODE) {
-  return { index: 0, mode, ink: emptyInk(), done: false, hold: initialHold() }
+// `stepped` turns a drawing into steps: one stroke at a time, in order. `step` is the stroke
+// being traced now (it equals the stroke count once all are done), and `stepInkFrom` is the
+// first ink stroke drawn for it, so each step is scored on its own ink against its own stroke.
+export function createLetterGame(mode = SEQUENCE_MODE, { stepped = false } = {}) {
+  return { index: 0, mode, ink: emptyInk(), done: false, hold: initialHold(), stepped, step: 0, stepInkFrom: 0 }
+}
+
+const freshDrawing = { ink: emptyInk(), done: false, hold: initialHold(), step: 0, stepInkFrom: 0 }
+
+export function stepCount(state, glyphs = GLYPHS) {
+  return currentGlyph(state, glyphs).strokes.length
+}
+
+// Ink for the current step only, scored against the current stroke only.
+export function scoreStep(glyph, ink, step, stepInkFrom) {
+  const own = { ...ink, strokes: ink.strokes.slice(stepInkFrom) }
+  return scoreInk({ strokes: [glyph.strokes[step]] }, own)
+}
+
+// After a finished stroke: move on to the next step, or finish the drawing after the last one.
+function advanceStep(state, ink, glyphs) {
+  const glyph = currentGlyph(state, glyphs)
+  if (state.done || state.step >= glyph.strokes.length) return { ...state, ink }
+  if (ink.activePointerId !== null || !scoreStep(glyph, ink, state.step, state.stepInkFrom).done) return { ...state, ink }
+  const step = state.step + 1
+  return { ...state, ink, step, stepInkFrom: ink.strokes.length, done: step >= glyph.strokes.length }
 }
 
 export function currentGlyph(state, glyphs = GLYPHS) {
@@ -33,6 +57,7 @@ export function inkEvent(state, event, glyphs = GLYPHS) {
   // Rescoring costs O(ink points). Doing it on every move made a stroke O(n^2),
   // so moves only extend the ink; the score is checked on down, up and cancel.
   if (event.type === 'move') return { ...state, ink }
+  if (state.stepped) return advanceStep(state, ink, glyphs)
   return { ...state, ink, done: state.done || scoreInk(currentGlyph(state, glyphs), ink).done }
 }
 
@@ -43,17 +68,17 @@ export function parentEvent(state, event, now) {
 }
 
 export function clearInk(state) {
-  return { ...state, ink: emptyInk(), done: false, hold: initialHold() }
+  return { ...state, ...freshDrawing }
 }
 
 export function goNext(state, glyphs = GLYPHS, rng) {
   const index = state.mode ? nextIndex(state.index, state.mode, glyphs, rng) : nextLetter(state.index, glyphs)
-  return { ...state, index, ink: emptyInk(), done: false, hold: initialHold() }
+  return { ...state, index, ...freshDrawing }
 }
 
 // Switch to another mode: start on its first glyph and clear the pad.
 export function setMode(state, mode, glyphs = GLYPHS) {
-  return { ...state, mode, index: startIndex(mode, glyphs), ink: emptyInk(), done: false, hold: initialHold() }
+  return { ...state, mode, index: startIndex(mode, glyphs), ...freshDrawing }
 }
 
 export function isLetterDone(state) {
