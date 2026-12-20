@@ -270,8 +270,16 @@ button, input {
 .ring {
   width: min(70vmin, 60vh);
   height: min(70vmin, 60vh);
+  width: min(70vmin, 42dvh);
+  height: min(70vmin, 42dvh);
   overflow: visible;
   filter: drop-shadow(0 0 1.6vmin rgba(90, 140, 255, 0.35));
+}
+
+/* Once it runs, the time pickers are gone, so the ring can be bigger. */
+.app:has(#start-btn[hidden]) .ring {
+  width: min(70vmin, 54dvh);
+  height: min(70vmin, 54dvh);
 }
 
 /* A faint wide halo under the track, so the ring glows against space. */

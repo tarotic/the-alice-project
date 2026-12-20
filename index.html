@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play</title>
-<link rel="stylesheet" href="./styles.css?v=5">
+<link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
 <div class="space" aria-hidden="true">
@@ -72,6 +72,12 @@
     </svg>
   </section>
   <section class="controls">
+    <div class="actions">
+      <button type="button" id="start-btn">Start</button>
+      <button type="button" id="pause-btn" hidden>Pause</button>
+      <button type="button" id="resume-btn" hidden>Resume</button>
+      <button type="button" id="reset-btn" hidden>Reset</button>
+    </div>
     <div id="presets">
       <button type="button" class="preset" data-preset-seconds="120">2 min</button>
       <button type="button" class="preset" data-preset-seconds="180">3 min</button>
@@ -95,12 +101,6 @@
       </div>
     </div>
     <div id="colours" role="group" aria-label="Ring colour"></div>
-    <div class="actions">
-      <button type="button" id="start-btn">Start</button>
-      <button type="button" id="pause-btn" hidden>Pause</button>
-      <button type="button" id="resume-btn" hidden>Resume</button>
-      <button type="button" id="reset-btn" hidden>Reset</button>
-    </div>
   </section>
 </div>
 </main>

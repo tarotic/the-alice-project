@@ -1,8 +1,12 @@
 export const GUIDE_COLOUR = 'rgba(255,255,255,0.28)'
-// Where to start: a green dot on the first point of every stroke, numbered when there is more
-// than one stroke, with a small arrow showing which way the stroke goes.
+// Lines already traced in a step-by-step drawing: fainter and thinner, so the current one stands out.
+export const DONE_GUIDE_COLOUR = 'rgba(255,255,255,0.12)'
+// Where to start: a green dot on each stroke, numbered when there is more than one stroke,
+// with a small arrow showing which way the stroke goes.
 export const START_COLOUR = '#3DDC84'
 export const ARROW_COLOUR = 'rgba(255,255,255,0.75)'
+// Two start dots closer than this (in 0..100 units) would sit on top of each other.
+export const MARKER_GAP = 11
 
 // The point about `dist` units along a stroke from its start, and the direction there.
 export function pointAlong(stroke, dist) {
@@ -27,10 +31,29 @@ function strokeLength(stroke) {
   return total
 }
 
-function drawArrow(ctx, stroke, k) {
+// One start dot per stroke. A dot that would land on an earlier one moves a little way along its
+// own stroke (so it still says "start here, go this way"). `at` is how far along it sits.
+export function startMarkers(strokes) {
+  const placed = []
+  for (const s of strokes) {
+    let spot = { x: s[0].x, y: s[0].y, at: 0 }
+    const clash = (p) => placed.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < MARKER_GAP)
+    if (clash(spot)) {
+      const length = strokeLength(s)
+      for (let d = 4; d <= length; d += 2) {
+        const p = pointAlong(s, d)
+        if (p !== null && !clash(p)) { spot = { x: p.x, y: p.y, at: d }; break }
+      }
+    }
+    placed.push(spot)
+  }
+  return placed
+}
+
+function drawArrow(ctx, stroke, from, k) {
   // Short strokes (the dot on an i) get no arrow: there is no direction to show.
-  if (strokeLength(stroke) < 14) return
-  const p = pointAlong(stroke, 11)
+  if (strokeLength(stroke) < from + 14) return
+  const p = pointAlong(stroke, from + 11)
   if (p === null) return
   const size = 3.2 * k
   const x = p.x * k
@@ -43,25 +66,37 @@ function drawArrow(ctx, stroke, k) {
   ctx.fill()
 }
 
-export function drawGuide(ctx, glyph, sizePx) {
+function drawLine(ctx, s, k) {
+  ctx.beginPath()
+  s.forEach((p, i) => (i ? ctx.lineTo(p.x * k, p.y * k) : ctx.moveTo(p.x * k, p.y * k)))
+  ctx.stroke()
+}
+
+// `step` is for step-by-step drawings: strokes before it are drawn as done, the stroke at it is
+// the one to trace now (the only one with a start dot), and later strokes are not shown yet.
+// Without a step, every stroke is shown, each with its start dot.
+export function drawGuide(ctx, glyph, sizePx, step = null) {
   const k = sizePx / 100
+  const stepped = Number.isInteger(step)
+  const current = stepped ? glyph.strokes.slice(step, step + 1) : glyph.strokes
   ctx.save()
-  ctx.strokeStyle = GUIDE_COLOUR
-  ctx.lineWidth = 12 * k
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  for (const s of glyph.strokes) {
-    ctx.beginPath()
-    s.forEach((p, i) => (i ? ctx.lineTo(p.x * k, p.y * k) : ctx.moveTo(p.x * k, p.y * k)))
-    ctx.stroke()
+  if (stepped) {
+    ctx.strokeStyle = DONE_GUIDE_COLOUR
+    ctx.lineWidth = 6 * k
+    for (const s of glyph.strokes.slice(0, step)) drawLine(ctx, s, k)
   }
+  ctx.strokeStyle = GUIDE_COLOUR
+  ctx.lineWidth = 12 * k
+  for (const s of current) drawLine(ctx, s, k)
+  const markers = startMarkers(current)
   ctx.fillStyle = ARROW_COLOUR
-  for (const s of glyph.strokes) drawArrow(ctx, s, k)
-  const numbered = glyph.strokes.length > 1
-  glyph.strokes.forEach((s, i) => {
-    if (s.length === 0) return
-    const x = s[0].x * k
-    const y = s[0].y * k
+  current.forEach((s, i) => drawArrow(ctx, s, markers[i].at, k))
+  const numbered = current.length > 1
+  markers.forEach((m, i) => {
+    const x = m.x * k
+    const y = m.y * k
     ctx.fillStyle = START_COLOUR
     ctx.shadowColor = START_COLOUR
     ctx.shadowBlur = 4 * k
