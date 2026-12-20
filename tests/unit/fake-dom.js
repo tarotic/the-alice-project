@@ -6,7 +6,20 @@ export function installFakeDom() {
     constructor(tag) {
       this.tag = tag; this.children = []; this.style = {}; this.className = ''; this.textContent = ''
       this.listeners = []; this.captured = new Set(); this.disabled = false; this.width = 0; this.height = 0; this.clientWidth = 400
+      this.dataset = {}
     }
+    get classList() {
+      const el = this
+      const list = () => el.className.split(/\s+/).filter(Boolean)
+      return {
+        add: (...c) => { el.className = [...new Set([...list(), ...c])].join(' ') },
+        remove: (...c) => { el.className = list().filter((x) => !c.includes(x)).join(' ') },
+        toggle: (c, on) => { const has = list().includes(c); const want = on ?? !has; if (want && !has) el.classList.add(c); if (!want && has) el.classList.remove(c); return want },
+        contains: (c) => list().includes(c),
+      }
+    }
+    set classList(v) { Object.defineProperty(this, 'classList', { value: v, writable: true, configurable: true }) }
+    focus() {}
     append(...c) { this.children.push(...c) }
     appendChild(c) { this.children.push(c) }
     replaceChildren(...c) { this.children = c }

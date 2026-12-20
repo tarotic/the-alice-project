@@ -5,6 +5,7 @@ import { shapesTool } from './shapes/tool.js'
 import { complexTool } from './complex/tool.js'
 import { patternPalsTool } from './pattern-pals/tool.js'
 import { fractalTool } from './fractal/tool.js'
+import { soundTrainTool } from './sound-train/tool.js'
 
 registerTool(timerTool)
 registerTool(lettersTool)
@@ -12,3 +13,5 @@ registerTool(shapesTool)
 registerTool(complexTool)
 registerTool(patternPalsTool)
 registerTool(fractalTool)
+// Learning games: they start hidden, and the parent turns them on in settings.
+registerTool(soundTrainTool)
