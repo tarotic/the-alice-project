@@ -1,3 +1,4 @@
+/* Colours are pinned by tests (contrast and use). Visual extras below build on them. */
 :root {
   --page-bg: #0B1026;
   --ring-running: #0072B2;
@@ -13,6 +14,9 @@
   --switch-active-text: #FFFFFF;
   --reward-text: #7BD88F;
   --hold-fill: #2E7D32;
+  --glass: rgba(26, 35, 66, 0.72);
+  --glass-edge: rgba(140, 160, 230, 0.28);
+  --round-font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif;
 }
 
 /* The page is a single screen: no scrolling of the document, and no bounce past the edges. */
@@ -26,7 +30,8 @@ html, body {
 body {
   background: var(--page-bg);
   color: var(--time-text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--round-font);
+  -webkit-tap-highlight-color: transparent;
   /* Tab bar on top, tool below it. Only the drawing tools' area scrolls, so the page itself never does. */
   display: flex;
   flex-direction: column;
@@ -48,9 +53,10 @@ body::before {
     radial-gradient(1px 1px at 90px 110px, #FFFFFF, transparent),
     radial-gradient(1.5px 1.5px at 210px 120px, #FFF4E0, transparent);
   background-size: 260px 200px;
-  opacity: 0.9;
+  opacity: 0.7;
 }
 
+/* ---------- Space: nebula, twinkling stars, shooting stars and planets ---------- */
 .space {
   position: fixed;
   inset: 0;
@@ -59,9 +65,71 @@ body::before {
   pointer-events: none;
 }
 
+/* Soft clouds of colour that drift very slowly. */
+.nebula {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 45% 35% at 18% 72%, rgba(126, 72, 214, 0.30), transparent 70%),
+    radial-gradient(ellipse 40% 32% at 82% 28%, rgba(0, 150, 210, 0.22), transparent 70%),
+    radial-gradient(ellipse 38% 28% at 62% 92%, rgba(222, 64, 150, 0.18), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 35% 18%, rgba(60, 200, 190, 0.12), transparent 70%);
+  animation: nebula-drift 50s ease-in-out infinite alternate;
+}
+
+/* Two more star fields, with bigger stars, that twinkle out of step with each other. */
+.stars {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.stars-a {
+  background-image:
+    radial-gradient(2px 2px at 40px 60px, #FFFFFF, transparent),
+    radial-gradient(1.5px 1.5px at 210px 30px, #FFE9B0, transparent),
+    radial-gradient(2px 2px at 290px 200px, #CFE0FF, transparent),
+    radial-gradient(1.5px 1.5px at 130px 240px, #FFFFFF, transparent);
+  background-size: 330px 270px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.stars-b {
+  background-image:
+    radial-gradient(2.5px 2.5px at 90px 120px, #FFFFFF, transparent),
+    radial-gradient(1.5px 1.5px at 330px 60px, #FFD6F0, transparent),
+    radial-gradient(2px 2px at 240px 300px, #FFFFFF, transparent),
+    radial-gradient(1.5px 1.5px at 20px 330px, #BFF4FF, transparent);
+  background-size: 410px 350px;
+  animation: twinkle 5.5s ease-in-out 1.3s infinite alternate-reverse;
+}
+
+/* A shooting star: a short bright streak that crosses now and then. */
+.shooting-star {
+  position: absolute;
+  width: 14vmin;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF);
+  opacity: 0;
+  transform-origin: 100% 50%;
+}
+
+.shooting-star-1 {
+  top: 14%;
+  left: 78%;
+  animation: shooting-star 9s linear 2s infinite;
+}
+
+.shooting-star-2 {
+  top: 46%;
+  left: 96%;
+  animation: shooting-star 13s linear 7s infinite;
+}
+
 .planet-system {
   position: absolute;
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .planet-body {
@@ -70,15 +138,36 @@ body::before {
   border-radius: 50%;
 }
 
+/* A soft haze of atmosphere around each planet. */
+.planet-glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 177, 131, 0.35) 45%, rgba(244, 177, 131, 0) 70%);
+}
+
 .planet-big {
   width: 40vmin;
   height: 40vmin;
   top: -10vmin;
   right: -12vmin;
+  animation: planet-float 14s ease-in-out infinite;
 }
 
 .planet-big .planet-body {
-  background: radial-gradient(circle at 30% 30%, #F4B183, #B0653A 55%, #5A2E17 100%);
+  background:
+    repeating-linear-gradient(-18deg, rgba(255, 255, 255, 0) 0 11%, rgba(110, 50, 20, 0.22) 11% 16%, rgba(255, 230, 200, 0.10) 16% 19%),
+    radial-gradient(circle at 30% 30%, #F8C49A, #C8743F 52%, #5A2E17 100%);
+  box-shadow: inset -2.5vmin -2.5vmin 5vmin rgba(10, 5, 30, 0.55);
+}
+
+/* The flash when the timer's rocket reaches the big planet. */
+.planet-flash {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 220, 150, 0.5) 35%, rgba(255, 220, 150, 0) 70%);
+  opacity: 0;
 }
 
 .planet-small {
@@ -86,10 +175,16 @@ body::before {
   height: 10vmin;
   bottom: 12%;
   left: 6vmin;
+  animation: planet-float 10s ease-in-out 2s infinite reverse;
+}
+
+.planet-small .planet-glow {
+  background: radial-gradient(circle, rgba(130, 190, 255, 0.4) 45%, rgba(130, 190, 255, 0) 70%);
 }
 
 .planet-small .planet-body {
   background: radial-gradient(circle at 35% 35%, #9EC9FF, #2E5C9A 60%, #13284D);
+  box-shadow: inset -0.8vmin -0.8vmin 1.6vmin rgba(5, 10, 30, 0.6);
 }
 
 /* A tilted ring drawn as a thin ellipse, wider than the planet. */
@@ -132,10 +227,7 @@ body::before {
   margin-left: -10%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #FFFFFF, #B8BEC9 60%, #6A7080);
-}
-
-@keyframes orbit {
-  to { transform: rotate(360deg); }
+  box-shadow: 0 0 1.5vmin rgba(255, 255, 255, 0.35);
 }
 
 [hidden] {
@@ -147,13 +239,16 @@ button, input {
   min-height: 48px;
   touch-action: manipulation;
   font-size: 1.25rem;
+  font-family: var(--round-font);
   box-sizing: border-box;
   background: var(--control-bg);
   color: var(--control-text);
   border: 1px solid var(--control-border);
-  border-radius: 8px;
+  border-radius: 12px;
+  cursor: pointer;
 }
 
+/* ---------- Timer ---------- */
 .app {
   min-height: 100%;
   box-sizing: border-box;
@@ -162,7 +257,7 @@ button, input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .display {
@@ -176,127 +271,14 @@ button, input {
   width: min(70vmin, 60vh);
   height: min(70vmin, 60vh);
   overflow: visible;
+  filter: drop-shadow(0 0 1.6vmin rgba(90, 140, 255, 0.35));
 }
 
-.ring-blast {
-  fill: none;
-  stroke: var(--ring-finished);
-  stroke-width: 6;
-  opacity: 0;
-  transform-box: view-box;
-  transform-origin: 60px 60px;
-}
-
-.ring.is-finished .ring-blast {
-  animation: ring-blast 1s ease-out 0.5s 1 forwards;
-}
-
-@keyframes ring-blast {
-  0% { opacity: 0; transform: scale(1); }
-  15% { opacity: 0.9; }
-  100% { opacity: 0; transform: scale(1.35); }
-}
-
-.rocket {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: 12%;
-  height: auto;
-  transform: translateX(-50%);
-  transform-origin: 50% 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.rocket-body {
-  fill: #FFFFFF;
-  stroke: #444444;
-  stroke-width: 2;
-}
-
-.rocket-accent {
-  fill: var(--ring-running);
-}
-
-.rocket-flame {
-  fill: #F0A202;
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-}
-
-.rocket.is-prep {
-  animation: rocket-shake 0.12s ease-in-out infinite alternate;
-}
-
-.rocket.is-prep .rocket-flame,
-.rocket.is-launch .rocket-flame {
-  animation: flame-flicker 0.1s ease-in-out infinite alternate;
-}
-
-.rocket.is-launch {
-  animation: rocket-launch 1.4s cubic-bezier(0.5, 0, 1, 0.5) forwards;
-}
-
-@keyframes rocket-shake {
-  from { transform: translateX(-50%) rotate(-2deg); }
-  to { transform: translateX(-50%) rotate(2deg); }
-}
-
-@keyframes flame-flicker {
-  from { transform: scaleY(0.7); }
-  to { transform: scaleY(1.25); }
-}
-
-/* Launch: the rocket flies up and to the right, shrinking, toward the big planet. */
-@keyframes rocket-launch {
-  0% { transform: translateX(-50%) translate(0, 0) scale(1); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translateX(-50%) translate(42vw, -58vh) scale(0.3); opacity: 0; }
-}
-
-#colours {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 360px;
-}
-
-.swatch {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 50%;
-  border: 3px solid var(--page-bg);
-  box-shadow: 0 0 0 1px #5A6585;
-}
-
-.swatch[aria-pressed="true"] {
-  outline: 3px solid var(--done-text);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rocket.is-prep,
-  .rocket.is-prep .rocket-flame,
-  .rocket.is-launch .rocket-flame,
-  .ring.is-finished .ring-blast {
-    animation: none;
-  }
-  .rocket.is-launch {
-    animation: none;
-    opacity: 0;
-  }
-  .ring-blast {
-    display: none;
-  }
-  .orbit {
-    animation: none;
-  }
-  .wheel {
-    scroll-behavior: auto;
-  }
+/* A faint wide halo under the track, so the ring glows against space. */
+.ring-glow {
+  fill: rgba(20, 30, 70, 0.45);
+  stroke: rgba(120, 150, 255, 0.10);
+  stroke-width: 22;
 }
 
 .ring-track {
@@ -312,8 +294,48 @@ button, input {
   stroke-linecap: butt;
 }
 
+/* A dotted inner orbit that turns very slowly. */
+.ring-dots {
+  fill: none;
+  stroke: rgba(220, 230, 255, 0.45);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 6.9;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: ring-dots-spin 80s linear infinite;
+}
+
+/* The comet on the tip of the arc: a white core in a glow of the ring colour. */
+.comet-halo {
+  fill: var(--ring-running);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: comet-pulse 1.4s ease-in-out infinite;
+}
+
+.comet-core {
+  fill: #FFFFFF;
+  stroke: var(--ring-running);
+  stroke-width: 1.5;
+}
+
 .ring.is-finished .ring-track {
   stroke: var(--ring-finished);
+}
+
+.ring-blast {
+  fill: none;
+  stroke: var(--ring-finished);
+  stroke-width: 6;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+
+.ring.is-finished .ring-blast {
+  animation: ring-blast 1.1s ease-out 0.4s 1 forwards;
 }
 
 .readout {
@@ -323,34 +345,444 @@ button, input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+/* While the rocket is out, the numbers move up so the rocket has the lower half of the ring. */
+.app[data-phase="prep"] .readout,
+.app[data-phase="ready"] .readout,
+.app[data-phase="launch"] .readout {
+  justify-content: flex-start;
+  padding-top: 17%;
 }
 
 .time {
   margin: 0;
   font-size: max(12vmin, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--time-text);
+  text-shadow: 0 0 2vmin rgba(140, 180, 255, 0.55);
+}
+
+/* The last ten seconds: warm numbers that pop on every second. */
+.time.is-final {
+  color: #FFE58A;
+  text-shadow: 0 0 2.4vmin rgba(255, 190, 60, 0.7);
+}
+
+.time.tick-odd {
+  animation: count-pop-a 0.9s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.time.tick-even {
+  animation: count-pop-b 0.9s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
 .done {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   color: var(--done-text);
+  text-shadow: 0 0 12px rgba(255, 160, 60, 0.9), 0 2px 0 rgba(0, 0, 0, 0.35);
+  animation: done-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) 1.3s both;
+}
+
+/* ---------- Rocket ---------- */
+.rocket {
+  position: absolute;
+  left: 50%;
+  bottom: 1%;
+  z-index: 3;
+  width: 19%;
+  height: auto;
+  transform: translateX(-50%);
+  transform-origin: 50% 70%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.rocket-body {
+  fill: #F7F9FF;
+  stroke: #2B3150;
+  stroke-width: 1.6;
+}
+
+.rocket-shade {
+  fill: rgba(40, 50, 100, 0.16);
+}
+
+.rocket-accent {
+  fill: var(--ring-running);
+  stroke: #2B3150;
+  stroke-width: 1.2;
+}
+
+.rocket-nozzle {
+  fill: #6A7598;
+  stroke: #2B3150;
+  stroke-width: 1.2;
+}
+
+.rocket-window-rim {
+  fill: #D5DCF0;
+  stroke: #2B3150;
+  stroke-width: 1.4;
+}
+
+.rocket-window {
+  fill: #59B8FF;
+}
+
+.rocket-shine {
+  fill: #FFFFFF;
+  opacity: 0.9;
+}
+
+.rocket-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+}
+
+.flame-outer { fill: #FF6A1A; }
+.flame-mid { fill: #FFB627; }
+.flame-core { fill: #FFF6C8; }
+
+/* The long glowing trail behind the rocket as it climbs. */
+.rocket-trail {
+  fill: rgba(255, 196, 120, 0.55);
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+}
+
+/* Final ten seconds: the rocket rises onto the pad, then rumbles with small flames. */
+.rocket.is-prep {
+  animation: rocket-arrive 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both, rocket-shake 0.11s linear 0.7s infinite alternate;
+}
+
+.rocket.is-prep .flame-outer,
+.rocket.is-prep .flame-mid,
+.rocket.is-prep .flame-core {
+  animation: flame-idle 0.14s ease-in-out infinite alternate;
+}
+
+.rocket.is-prep .flame-mid { animation-delay: 0.05s; }
+.rocket.is-prep .flame-core { animation-delay: 0.09s; }
+
+/* Lift-off: a squash, a slow climb that speeds up, then a curve toward the big planet. */
+.rocket.is-launch {
+  animation: rocket-launch 2.6s linear forwards;
+}
+
+.rocket.is-launch .flame-outer,
+.rocket.is-launch .flame-mid,
+.rocket.is-launch .flame-core {
+  animation: flame-roar 0.09s ease-in-out infinite alternate;
+}
+
+.rocket.is-launch .flame-mid { animation-delay: 0.03s; }
+.rocket.is-launch .flame-core { animation-delay: 0.06s; }
+
+.rocket.is-launch .rocket-trail {
+  animation: trail-grow 2.6s ease-in forwards;
+}
+
+/* The tool area lets the launching rocket fly over the tab bar instead of being cut off. */
+#tool-area:has(#timer-tool[data-phase="launch"]) {
+  overflow: visible;
+}
+
+/* The big planet flashes when the rocket arrives. */
+body:has(#timer-tool[data-phase="launch"]) .planet-flash {
+  animation: planet-flash 1.2s ease-out 2.2s both;
+}
+
+/* ---------- Launch scene: pad, smoke, warp stars and sparks ---------- */
+.launch-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.launchpad,
+.smoke,
+.warp,
+.burst {
+  display: none;
+}
+
+.app[data-phase="prep"] .launchpad,
+.app[data-phase="ready"] .launchpad,
+.app[data-phase="launch"] .launchpad,
+.app[data-phase="prep"] .smoke,
+.app[data-phase="ready"] .smoke,
+.app[data-phase="launch"] .smoke,
+.app[data-phase="launch"] .warp,
+.app[data-phase="launch"] .burst {
+  display: block;
+}
+
+.launchpad {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 38%;
+  height: 8%;
+  transform: translateX(-50%);
+  animation: pad-arrive 0.5s ease-out both;
+}
+
+.launchpad-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 38%;
+  border-radius: 1vmin;
+  background: repeating-linear-gradient(-45deg, #FFC83D 0 1.2vmin, #2B3150 1.2vmin 2.4vmin);
+  box-shadow: 0 0 2vmin rgba(255, 160, 60, 0.45);
+}
+
+.launchpad-leg {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 38%;
+  bottom: 0;
+  background: linear-gradient(90deg, #3D4A72, #5A6585 50%, #3D4A72);
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+}
+
+.app[data-phase="launch"] .launchpad {
+  animation: pad-leave 0.6s ease-in 1.8s both;
+}
+
+.smoke {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 0;
+  height: 0;
+}
+
+.puff {
+  position: absolute;
+  width: 8vmin;
+  height: 8vmin;
+  margin: -4vmin 0 0 -4vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.9), rgba(200, 208, 230, 0.7) 50%, rgba(200, 208, 230, 0) 72%);
+  opacity: 0;
+}
+
+.puff:nth-child(1) { --dx: -1; --dy: 0.2; }
+.puff:nth-child(2) { --dx: 1; --dy: 0.1; }
+.puff:nth-child(3) { --dx: -0.55; --dy: -0.15; }
+.puff:nth-child(4) { --dx: 0.6; --dy: -0.2; }
+.puff:nth-child(5) { --dx: -1.4; --dy: 0.45; }
+.puff:nth-child(6) { --dx: 1.45; --dy: 0.4; }
+.puff:nth-child(7) { --dx: 0; --dy: 0.3; }
+
+.app[data-phase="prep"] .puff {
+  animation: smoke-idle 1.5s ease-out infinite;
+}
+
+.app[data-phase="prep"] .puff:nth-child(2n) { animation-delay: 0.5s; }
+.app[data-phase="prep"] .puff:nth-child(3n) { animation-delay: 1s; }
+
+.app[data-phase="launch"] .puff {
+  animation: smoke-blast 2.6s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+.app[data-phase="launch"] .puff:nth-child(2n) { animation-delay: 0.12s; }
+.app[data-phase="launch"] .puff:nth-child(3n) { animation-delay: 0.25s; }
+
+/* Stars that streak past while the rocket climbs, so it feels fast. */
+.warp {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  animation: warp-show 2.6s ease-in-out forwards;
+}
+
+.warp span {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 14vh;
+  border-radius: 2px;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(220, 235, 255, 0.9));
+  transform: translateY(-20vh);
+  animation: warp-streak 0.55s linear infinite;
+}
+
+.warp span:nth-child(1) { left: 6%; animation-delay: 0.05s; }
+.warp span:nth-child(2) { left: 17%; animation-delay: 0.3s; height: 9vh; }
+.warp span:nth-child(3) { left: 26%; animation-delay: 0.15s; }
+.warp span:nth-child(4) { left: 38%; animation-delay: 0.42s; height: 20vh; }
+.warp span:nth-child(5) { left: 47%; animation-delay: 0.22s; height: 8vh; }
+.warp span:nth-child(6) { left: 58%; animation-delay: 0.36s; }
+.warp span:nth-child(7) { left: 67%; animation-delay: 0.1s; height: 18vh; }
+.warp span:nth-child(8) { left: 76%; animation-delay: 0.48s; }
+.warp span:nth-child(9) { left: 86%; animation-delay: 0.26s; height: 10vh; }
+.warp span:nth-child(10) { left: 95%; animation-delay: 0.4s; }
+
+/* Celebration: coloured stars burst out of the middle of the ring. */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.spark {
+  position: absolute;
+  width: 8vmin;
+  height: 8vmin;
+  margin: -4vmin 0 0 -4vmin;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  background: #FFD23F;
+  opacity: 0;
+  animation: spark-fly 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) 1.4s both;
+}
+
+.spark:nth-child(1) { --a: 0deg; }
+.spark:nth-child(2) { --a: 30deg; background: #FF6B9A; }
+.spark:nth-child(3) { --a: 60deg; background: #5CE1E6; }
+.spark:nth-child(4) { --a: 90deg; background: #9BE15D; }
+.spark:nth-child(5) { --a: 120deg; background: #C38BFF; }
+.spark:nth-child(6) { --a: 150deg; background: #FF9F43; }
+.spark:nth-child(7) { --a: 180deg; }
+.spark:nth-child(8) { --a: 210deg; background: #FF6B9A; }
+.spark:nth-child(9) { --a: 240deg; background: #5CE1E6; }
+.spark:nth-child(10) { --a: 270deg; background: #9BE15D; }
+.spark:nth-child(11) { --a: 300deg; background: #C38BFF; }
+.spark:nth-child(12) { --a: 330deg; background: #FF9F43; }
+
+/* The ring gives a short shake as the engines fire. */
+.app[data-phase="launch"] .ring {
+  animation: launch-shake 0.08s linear 6 alternate;
+}
+
+/* ---------- Timer controls ---------- */
+#colours {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 360px;
+}
+
+.swatch {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--page-bg);
+  box-shadow: 0 0 0 1px #5A6585, inset 0 -5px 0 rgba(0, 0, 0, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.25);
+}
+
+.swatch:active {
+  transform: scale(0.88);
+}
+
+.swatch[aria-pressed="true"] {
+  outline: 3px solid var(--done-text);
+  outline-offset: 2px;
+  animation: swatch-glow 1.8s ease-in-out infinite;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 #presets, #custom, .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.preset {
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #24305A, #1A2342);
+  border: 2px solid var(--control-border);
+  box-shadow: 0 4px 0 #0F1530;
+}
+
+.preset:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0F1530;
+}
+
+/* The preset that matches the chosen time glows in the ring colour. */
+.preset[aria-pressed="true"] {
+  border-color: var(--ring-running);
+  box-shadow: 0 4px 0 #0F1530, 0 0 14px var(--ring-running);
+}
+
+#start-btn,
+#pause-btn,
+#resume-btn,
+#reset-btn {
+  min-width: 140px;
+  height: 60px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+#start-btn,
+#resume-btn {
+  color: #062812;
+  background: linear-gradient(180deg, #5BE38F, #24A95C);
+  box-shadow: 0 6px 0 #157A40, 0 0 26px rgba(70, 220, 130, 0.45);
+}
+
+#start-btn {
+  min-width: 180px;
+  height: 68px;
+  font-size: 1.75rem;
+  animation: start-breathe 2.4s ease-in-out infinite;
+}
+
+#start-btn::before { content: "\1F680"; margin-right: 0.35em; }
+#resume-btn::before { content: "\25B6"; margin-right: 0.35em; }
+
+#pause-btn {
+  color: #2A1A00;
+  background: linear-gradient(180deg, #FFD36B, #F0A623);
+  box-shadow: 0 6px 0 #B5760C, 0 0 22px rgba(255, 190, 70, 0.4);
+}
+
+#reset-btn {
+  color: var(--control-text);
+  background: linear-gradient(180deg, #34406D, #232D55);
+  box-shadow: 0 6px 0 #121937;
+}
+
+#reset-btn::before { content: "\21BA"; margin-right: 0.35em; }
+
+#start-btn:active,
+#pause-btn:active,
+#resume-btn:active,
+#reset-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #0F1530;
 }
 
 #custom .field {
@@ -375,9 +807,11 @@ button, input {
   overscroll-behavior: contain;
   scrollbar-width: none;
   touch-action: pan-y;
-  background: var(--control-bg);
+  background: linear-gradient(180deg, #121A38, #1E2850 50%, #121A38);
   border: 1px solid var(--control-border);
-  border-radius: 12px;
+  border-radius: 16px;
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.35), #000 30%, #000 70%, rgba(0, 0, 0, 0.35));
+  mask-image: linear-gradient(rgba(0, 0, 0, 0.35), #000 30%, #000 70%, rgba(0, 0, 0, 0.35));
 }
 
 .wheel::-webkit-scrollbar {
@@ -413,6 +847,7 @@ button, input {
   opacity: 1;
   font-size: 1.9rem;
   font-weight: bold;
+  text-shadow: 0 0 10px rgba(140, 180, 255, 0.6);
 }
 
 /* The highlight band sits outside the scrolling list so it stays in place. */
@@ -422,8 +857,8 @@ button, input {
   right: 0;
   top: 48px;
   height: 48px;
-  border-top: 2px solid var(--control-border);
-  border-bottom: 2px solid var(--control-border);
+  border-top: 2px solid var(--ring-running);
+  border-bottom: 2px solid var(--ring-running);
   background: rgba(255, 255, 255, 0.06);
   pointer-events: none;
 }
@@ -445,7 +880,7 @@ button, input {
   }
 }
 
-/* Tool switcher bar: one tab per tool, built by src/ui.js. */
+/* ---------- Tool switcher bar: one tab per tool, built by src/ui.js ---------- */
 #switcher {
   display: flex;
   flex-wrap: nowrap;
@@ -456,27 +891,46 @@ button, input {
   height: var(--switcher-height);
   box-sizing: border-box;
   padding: 8px;
-  background: var(--control-bg);
-  border-bottom: 1px solid var(--control-border);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-edge);
+  border-right: 1px solid var(--glass-edge);
+  border-bottom-right-radius: 20px;
+  position: relative;
+  z-index: 2;
 }
 
 /* Icon tabs: 48px square, so the bar is narrow and stays clear of the planet at the top right. */
-#switcher button.tab { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
+#switcher button.tab { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; border-color: transparent; background: rgba(255, 255, 255, 0.04); color: #C9D3F5; }
 #switcher .tab svg { width: 28px; height: 28px; }
+#switcher button.tab:active { transform: scale(0.9); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 #switcher button[aria-pressed="true"] {
   background: var(--switch-active-bg);
   color: var(--switch-active-text);
   border-color: var(--done-text);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15), 0 0 18px rgba(0, 140, 230, 0.75);
 }
 
-/* Letters and Shapes area. Scoped so it never touches the timer's own rules. */
+/* The icon (not the tab itself, which keeps its 48px box) pops when its tab is picked. */
+#switcher button[aria-pressed="true"] svg {
+  animation: tab-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* ---------- Tool area ---------- */
 #tool-area {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Every tool slides gently into view when its tab is picked. */
+#tool-area > .app,
+#tool-area:not([data-tool="timer"]) > * {
+  animation: tool-enter 0.4s ease-out both;
 }
 
 #tool-area:not([data-tool="timer"]) {
@@ -519,21 +973,335 @@ button, input {
   padding: 0 16px;
 }
 
-.letter-label { font-size: 1.5rem; font-weight: bold; color: var(--time-text); }
+/* ---------- Tracing tools: Letters, Shapes and Pictures ---------- */
+#tool-area:not([data-tool="timer"]) .actions button {
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 800;
+  border: 2px solid var(--control-border);
+  background: linear-gradient(180deg, #2A3560, #1A2342);
+  box-shadow: 0 5px 0 #0F1530;
+}
+
+#tool-area:not([data-tool="timer"]) .actions button:active { transform: translateY(4px); box-shadow: 0 1px 0 #0F1530; }
+
+/* Next lights up and nudges once the drawing is done, to show where to tap. */
+#tool-area:not([data-tool="timer"]) .actions .next-btn:not(:disabled) {
+  color: #062812;
+  background: linear-gradient(180deg, #5BE38F, #24A95C);
+  border-color: #B9F5CF;
+  box-shadow: 0 5px 0 #157A40, 0 0 22px rgba(70, 220, 130, 0.5);
+  animation: next-nudge 1.6s ease-in-out infinite;
+}
+
+.letter-label {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--time-text);
+  padding: 4px 22px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  text-shadow: 0 0 10px rgba(140, 180, 255, 0.6);
+}
+
 .mode-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.mode-row select { min-height: 48px; min-width: 48px; padding: 0 12px; font-size: 1rem; border: 2px solid var(--control-border); border-radius: 8px; background: var(--control-bg); color: var(--control-text); }
+.mode-row select { min-height: 48px; min-width: 48px; padding: 0 14px; font-size: 1rem; font-family: var(--round-font); font-weight: 700; border: 2px solid var(--control-border); border-radius: 999px; background: var(--control-bg); color: var(--control-text); }
 .mode-row select[hidden] { display: none; }
 /* Ink colour: a round button beside Clear and Next shows the current colour. Tapping it opens a
    modal over the page with the swatches, so the layout height does not change. */
-#tool-area:not([data-tool="timer"]) .ink-colour-btn { width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid var(--page-bg); box-shadow: 0 0 0 2px var(--control-border); }
-.ink-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 20, 0.7); }
+#tool-area:not([data-tool="timer"]) .ink-colour-btn { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid var(--page-bg); box-shadow: 0 0 0 2px var(--control-border), inset 0 -5px 0 rgba(0, 0, 0, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.3); }
+.ink-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 20, 0.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .ink-modal[hidden] { display: none; }
-.ink-modal-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; max-width: 320px; background: var(--control-bg); border: 2px solid var(--control-border); border-radius: 12px; }
+.ink-modal-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px; max-width: 320px; background: var(--control-bg); border: 2px solid var(--control-border); border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); animation: modal-pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 .ink-modal-title { margin: 0; font-weight: bold; color: var(--time-text); }
-.ink-colours { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 280px; }
-.pad { width: min(92vw, 420px, 50dvh); aspect-ratio: 1 / 1; border: 3px solid var(--control-border); border-radius: 12px; background: var(--control-bg); touch-action: none; display: block; }
-.reward { min-height: 56px; display: flex; align-items: center; gap: 8px; font-size: 1.6rem; font-weight: bold; color: var(--reward-text); }
-.reward canvas { width: 48px; height: 48px; }
+.ink-colours { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 280px; }
+
+/* The drawing pad: a dark window onto space with a few faint stars. */
+.pad {
+  width: min(92vw, 420px, 50dvh);
+  aspect-ratio: 1 / 1;
+  border: 3px solid var(--control-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 88% 70%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 22% 84%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 52% 46%, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(circle at 50% 35%, #26315C, var(--control-bg) 70%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 30px rgba(80, 120, 255, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  display: block;
+}
+
+.reward { min-height: 56px; display: flex; align-items: center; gap: 8px; font-size: 1.6rem; font-weight: bold; color: var(--reward-text); text-shadow: 0 0 12px rgba(123, 216, 143, 0.6); }
+.reward canvas { width: 48px; height: 48px; animation: reward-wobble 1.2s ease-in-out infinite; }
 .parent { position: relative; align-self: flex-end; overflow: hidden; min-width: 120px; min-height: 48px; font-size: 0.9rem; background: var(--control-bg); border: 2px dashed var(--control-border); color: var(--control-text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .parent-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--hold-fill); pointer-events: none; }
 .parent-text { position: relative; }
+
+/* Celebration over the whole screen when a drawing is finished: one big star and a ring of
+   little ones flying out. It shows only while the drawing is done, and plays once each time. */
+.cheer { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.cheer[hidden] { display: none; }
+.cheer-star { width: 40vmin; height: 40vmin; background: #FFD23F; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); opacity: 0; animation: cheer-star 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.cheer-spark { position: absolute; left: 50%; top: 50%; width: 7vmin; height: 7vmin; margin: -3.5vmin 0 0 -3.5vmin; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #FFD23F; opacity: 0; animation: cheer-spark 1.3s cubic-bezier(0.15, 0.8, 0.3, 1) 0.1s both; }
+.cheer-spark:nth-child(2) { --a: 0deg; background: #FF6B9A; }
+.cheer-spark:nth-child(3) { --a: 36deg; background: #5CE1E6; }
+.cheer-spark:nth-child(4) { --a: 72deg; background: #9BE15D; }
+.cheer-spark:nth-child(5) { --a: 108deg; background: #C38BFF; }
+.cheer-spark:nth-child(6) { --a: 144deg; background: #FF9F43; }
+.cheer-spark:nth-child(7) { --a: 180deg; background: #FF6B9A; }
+.cheer-spark:nth-child(8) { --a: 216deg; background: #5CE1E6; }
+.cheer-spark:nth-child(9) { --a: 252deg; background: #9BE15D; }
+.cheer-spark:nth-child(10) { --a: 288deg; background: #C38BFF; }
+.cheer-spark:nth-child(11) { --a: 324deg; background: #FF9F43; }
+
+/* ---------- Reduced motion: everything holds still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nebula,
+  .stars,
+  .shooting-star,
+  .planet-system,
+  .planet-flash,
+  .orbit,
+  .ring,
+  .ring-dots,
+  .comet-halo,
+  .time,
+  .done,
+  .rocket,
+  .rocket-flame,
+  .rocket-trail,
+  .launchpad,
+  .puff,
+  .warp,
+  .warp span,
+  .spark,
+  .swatch,
+  .app,
+  .letter-label,
+  .pad,
+  .reward canvas,
+  .ink-modal-panel,
+  #tool-area:not([data-tool="timer"]) .actions .next-btn:not(:disabled),
+  .cheer-star,
+  .cheer-spark,
+  #start-btn,
+  #switcher .tab svg,
+  #tool-area:not([data-tool="timer"]) > *,
+  #tool-area:has(#timer-tool[data-phase="launch"]),
+  body:has(#timer-tool[data-phase="launch"]) .planet-flash {
+    animation: none !important;
+  }
+  .rocket.is-launch {
+    opacity: 0;
+  }
+  .ring-blast,
+  .warp,
+  .burst {
+    display: none !important;
+  }
+  .wheel {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes nebula-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-3%, 2%) scale(1.08); }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@keyframes shooting-star {
+  0% { opacity: 0; transform: rotate(-28deg) translateX(0); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: rotate(-28deg) translateX(-55vmax); }
+  100% { opacity: 0; transform: rotate(-28deg) translateX(-55vmax); }
+}
+
+@keyframes planet-float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-1vmin, 1.5vmin); }
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes planet-flash {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes ring-dots-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes comet-pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.35; }
+  50% { transform: scale(1.25); opacity: 0.6; }
+}
+
+@keyframes ring-blast {
+  0% { opacity: 0; transform: scale(1); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+@keyframes count-pop-a {
+  0% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+@keyframes count-pop-b {
+  0% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+@keyframes done-pop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-12deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes rocket-arrive {
+  0% { opacity: 0; transform: translateX(-50%) translateY(35%) scale(0.5); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes rocket-shake {
+  from { transform: translateX(-50%) translateX(-1px) rotate(-1.5deg); }
+  to { transform: translateX(-50%) translateX(1px) rotate(1.5deg); }
+}
+
+@keyframes flame-idle {
+  from { transform: scaleY(0.35) scaleX(0.85); }
+  to { transform: scaleY(0.6) scaleX(1); }
+}
+
+@keyframes flame-roar {
+  from { transform: scaleY(1.05) scaleX(0.92); }
+  to { transform: scaleY(1.5) scaleX(1.08); }
+}
+
+/* Linear between stops; the stops are spaced so the climb keeps speeding up. */
+@keyframes rocket-launch {
+  0% { transform: translateX(-50%) translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  8% { transform: translateX(-50%) translate(0, 4%) rotate(0) scale(1.08, 0.9); }
+  16% { transform: translateX(-50%) translate(0, -2vh) rotate(0) scale(0.96, 1.06); }
+  30% { transform: translateX(-50%) translate(0, -9vh) rotate(0) scale(1); }
+  45% { transform: translateX(-50%) translate(0, -22vh) rotate(2deg) scale(1); }
+  60% { transform: translateX(-50%) translate(4vw, -36vh) rotate(10deg) scale(0.9); }
+  75% { transform: translateX(-50%) translate(15vw, -50vh) rotate(22deg) scale(0.72); opacity: 1; }
+  90% { transform: translateX(-50%) translate(30vw, -64vh) rotate(32deg) scale(0.5); opacity: 0.9; }
+  100% { transform: translateX(-50%) translate(40vw, -74vh) rotate(36deg) scale(0.3); opacity: 0; }
+}
+
+@keyframes trail-grow {
+  0%, 15% { transform: scaleY(0); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: scaleY(1); opacity: 0.6; }
+}
+
+@keyframes pad-arrive {
+  from { opacity: 0; transform: translateX(-50%) translateY(40%); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes pad-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes smoke-idle {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  20% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 3vmin), calc(var(--dy) * 3vmin - 2vmin)) scale(1.1); }
+}
+
+@keyframes smoke-blast {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  12% { opacity: 0.8; }
+  55% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 16vmin), calc(var(--dy) * 8vmin - 3vmin)) scale(3.2); }
+}
+
+@keyframes warp-show {
+  0%, 12% { opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes warp-streak {
+  from { transform: translateY(-20vh); }
+  to { transform: translateY(120vh); }
+}
+
+@keyframes spark-fly {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-44vmin) scale(1.2) rotate(180deg); }
+}
+
+@keyframes launch-shake {
+  from { transform: translate(-0.6vmin, 0.3vmin); }
+  to { transform: translate(0.6vmin, -0.3vmin); }
+}
+
+@keyframes swatch-glow {
+  0%, 100% { box-shadow: 0 0 0 1px #5A6585, 0 0 0 rgba(255, 255, 255, 0); }
+  50% { box-shadow: 0 0 0 1px #5A6585, 0 0 16px rgba(255, 255, 255, 0.55); }
+}
+
+@keyframes start-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes tab-pop {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tool-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes next-nudge {
+  0%, 70%, 100% { transform: scale(1) rotate(0); }
+  78% { transform: scale(1.1) rotate(-4deg); }
+  86% { transform: scale(1.1) rotate(4deg); }
+}
+
+@keyframes reward-wobble {
+  0%, 100% { transform: rotate(-10deg) scale(1); }
+  50% { transform: rotate(10deg) scale(1.15); }
+}
+
+@keyframes cheer-star {
+  0% { opacity: 0; transform: scale(0) rotate(-90deg); }
+  35% { opacity: 1; transform: scale(1) rotate(0); }
+  70% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(1.4) rotate(20deg); }
+}
+
+@keyframes cheer-spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-42vmin) scale(1.2) rotate(200deg); }
+}

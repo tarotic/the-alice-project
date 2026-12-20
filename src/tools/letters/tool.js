@@ -7,6 +7,7 @@ import { drawInk, INK_COLOUR } from './views/ink.js'
 import { holdProgressWidth } from './views/hold-progress.js'
 import { rewardView, drawRewardShape } from './views/reward.js'
 import { RING_COLOURS } from '../../colours.js'
+import { unlockSound, playCheer } from '../../sound.js'
 
 export function toGlyphSpace(clientX, clientY, rect) {
   if (!(rect.width > 0) || !(rect.height > 0)) return null
@@ -110,7 +111,7 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
       }
       showInkColour()
       const clearBtn = mk('button', '', 'Clear')
-      const nextBtn = mk('button', '', 'Next')
+      const nextBtn = mk('button', 'next-btn', 'Next')
       clearBtn.type = nextBtn.type = 'button'
       const actions = mk('div', 'actions')
       actions.append(colourBtn, clearBtn, nextBtn)
@@ -122,7 +123,15 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
       parentBtn.type = 'button'
       const fill = mk('span', 'parent-fill')
       parentBtn.append(fill, mk('span', 'parent-text', 'Parent: got it'))
-      host.replaceChildren(...head, labelEl, pad, actions, reward, parentBtn, modal)
+      // A celebration over the screen while the drawing is done: a big star and ten little ones.
+      // It is hidden otherwise, so each new finish plays it from the start.
+      const cheer = mk('div', 'cheer')
+      cheer.setAttribute('aria-hidden', 'true')
+      cheer.hidden = true
+      cheer.append(mk('span', 'cheer-star'))
+      for (let i = 0; i < 10; i++) cheer.append(mk('span', 'cheer-spark'))
+      let wasDone = false
+      host.replaceChildren(...head, labelEl, pad, actions, reward, parentBtn, modal, cheer)
 
       const ctx = pad.getContext('2d')
 
@@ -155,6 +164,9 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
         reward.style.visibility = rv.visible ? 'visible' : 'hidden'
         rewardText.textContent = rv.text
         nextBtn.disabled = !done
+        cheer.hidden = !done
+        if (done && !wasDone) playCheer()
+        wasDone = done
         fill.style.width = holdProgressWidth(holdProgress(state.hold, performance.now()))
       }
       function schedule() {
@@ -165,7 +177,11 @@ export function createTraceTool({ id, label, items, labelText, withModes = false
       const padEvent = (type) => (e) => {
         const p = point(e)
         if (p === null) return
-        if (type === 'down') pad.setPointerCapture(e.pointerId)
+        if (type === 'down') {
+          pad.setPointerCapture(e.pointerId)
+          // A tap on the pad is the first chance to allow sound on phones, for the finish cheer.
+          unlockSound()
+        }
         state = inkEvent(state, { type, pointerId: e.pointerId, point: p, colour: inkColour }, items)
         schedule()
       }

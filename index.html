@@ -4,17 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play</title>
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
 <div class="space" aria-hidden="true">
+  <span class="nebula"></span>
+  <span class="stars stars-a"></span>
+  <span class="stars stars-b"></span>
+  <span class="shooting-star shooting-star-1"></span>
+  <span class="shooting-star shooting-star-2"></span>
   <div class="planet-system planet-big">
+    <span class="planet-glow"></span>
     <span class="planet-ring"></span>
     <span class="planet-body"></span>
     <span class="planet-ring planet-ring-front"></span>
+    <span class="planet-flash"></span>
     <span class="orbit"><span class="moon"></span></span>
   </div>
   <div class="planet-system planet-small">
+    <span class="planet-glow"></span>
     <span class="planet-ring"></span>
     <span class="planet-body"></span>
     <span class="planet-ring planet-ring-front"></span>
@@ -25,20 +33,42 @@
 <div class="app" id="timer-tool">
   <section class="display">
     <svg class="ring" id="ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring-glow" cx="60" cy="60" r="54"></circle>
       <circle class="ring-track" id="ring-track" cx="60" cy="60" r="54"></circle>
       <circle class="ring-arc" id="ring-arc" cx="60" cy="60" r="54" transform="rotate(-90 60 60)" stroke-dasharray="339.292 339.292"></circle>
+      <circle class="ring-dots" cx="60" cy="60" r="44"></circle>
+      <g class="ring-comet" id="ring-comet" transform="translate(60 6)">
+        <circle class="comet-halo" r="9"></circle>
+        <circle class="comet-core" r="4.5"></circle>
+      </g>
       <circle class="ring-blast" id="ring-blast" cx="60" cy="60" r="54" fill="none"></circle>
     </svg>
     <div class="readout">
       <p id="time-text" class="time">02:00</p>
       <p id="done-text" class="done" hidden>Done</p>
     </div>
-    <svg class="rocket" id="rocket" viewBox="0 0 40 100" hidden aria-hidden="true">
-      <path class="rocket-flame" d="M14 68 Q20 100 26 68 Z"></path>
-      <path class="rocket-accent" d="M12 48 L2 66 L12 66 Z"></path>
-      <path class="rocket-accent" d="M28 48 L38 66 L28 66 Z"></path>
-      <path class="rocket-body" d="M20 6 C29 18 31 40 29 70 L11 70 C9 40 11 18 20 6 Z"></path>
-      <circle class="rocket-accent" cx="20" cy="34" r="5"></circle>
+    <div class="launch-fx" aria-hidden="true">
+      <div class="warp"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="launchpad"><span class="launchpad-top"></span><span class="launchpad-leg"></span></div>
+      <div class="smoke"><span class="puff"></span><span class="puff"></span><span class="puff"></span><span class="puff"></span><span class="puff"></span><span class="puff"></span><span class="puff"></span></div>
+      <div class="burst"><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span></div>
+    </div>
+    <svg class="rocket" id="rocket" viewBox="0 0 60 150" hidden aria-hidden="true">
+      <path class="rocket-trail" d="M23 104 L37 104 L33 330 L27 330 Z"></path>
+      <path class="rocket-flame flame-outer" d="M19 101 Q30 152 41 101 Z"></path>
+      <path class="rocket-flame flame-mid" d="M23 101 Q30 138 37 101 Z"></path>
+      <path class="rocket-flame flame-core" d="M26 101 Q30 122 34 101 Z"></path>
+      <path class="rocket-accent" d="M17 64 L4 90 L5 101 L17 93 Z"></path>
+      <path class="rocket-accent" d="M43 64 L56 90 L55 101 L43 93 Z"></path>
+      <path class="rocket-nozzle" d="M20 97 L40 97 L37 104 L23 104 Z"></path>
+      <path class="rocket-body" d="M30 5 C42 19 45 46 43 98 L17 98 C15 46 18 19 30 5 Z"></path>
+      <path class="rocket-shade" d="M30 5 C42 19 45 46 43 98 L36 98 C38 50 37 22 30 5 Z"></path>
+      <path class="rocket-accent" d="M30 5 C34.5 10 37.5 17 39.6 26 L20.4 26 C22.5 17 25.5 10 30 5 Z"></path>
+      <rect class="rocket-accent" x="16.6" y="80" width="26.8" height="5" rx="1.5"></rect>
+      <path class="rocket-accent" d="M28 74 L32 74 L32.5 101 L27.5 101 Z"></path>
+      <circle class="rocket-window-rim" cx="30" cy="50" r="9.5"></circle>
+      <circle class="rocket-window" cx="30" cy="50" r="6.5"></circle>
+      <circle class="rocket-shine" cx="27.4" cy="47.4" r="2"></circle>
     </svg>
   </section>
   <section class="controls">
