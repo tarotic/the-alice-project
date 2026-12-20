@@ -1130,6 +1130,39 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 #tool-area .game .ql-choice { min-width: 84px; min-height: 84px; padding: 0; border-radius: 22px; font-size: 2.8rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #FFD98A, #F0A83C); border: 2px solid #FFF0C8; box-shadow: 0 6px 0 #A8691A; }
 #tool-area .game .ql-choice.is-right { background: linear-gradient(180deg, #8FF0B0, #3CC46E); border-color: #D2FBE0; box-shadow: 0 6px 0 #1C7A42; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 
+
+/* ---------- Add-It Basket ---------- */
+#tool-area .game .ab-scene { display: flex; justify-content: center; align-items: flex-start; min-height: 200px; width: 100%; }
+#tool-area .game .ab-thing { display: inline-flex; font-size: 2.4rem; line-height: 1; }
+#tool-area .game .ab-thing.grp-a { animation: ab-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+#tool-area .game .ab-thing.grp-b { animation: ab-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 1.3s both; }
+#tool-area .game .ab-basket { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; justify-content: center; gap: 4px; width: min(100%, 340px); min-height: 170px; padding: 14px 18px 18px; border: 4px solid #C98A4B; border-top: 0; border-radius: 0 0 60px 60px; background: linear-gradient(180deg, rgba(201, 138, 75, 0.05), rgba(201, 138, 75, 0.3)); }
+#tool-area .game .ab-lid { position: relative; display: flex; align-items: center; justify-content: center; min-width: 110px; min-height: 96px; margin-right: 8px; }
+#tool-area .game .ab-lid-inside { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 120px; opacity: 0; }
+#tool-area .game .ab-lid-number { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 18px; font-size: 3.2rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #FFD98A, #F0A83C); border: 3px solid #FFF0C8; box-shadow: 0 6px 0 #A8691A; animation: ab-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+#tool-area .game .ab-scene.is-right .ab-lid-inside { opacity: 1; }
+#tool-area .game .ab-scene.is-right .ab-lid-number { animation: ab-lid-off 0.6s ease-in both; }
+#tool-area .game .ab-scene.is-right .ab-basket,
+#tool-area .game .ab-scene.is-right .ab-ten { animation: game-glow 1s ease-in-out 2; }
+#tool-area .game .ab-sum { display: flex; align-items: flex-end; justify-content: center; gap: 8px; flex-wrap: wrap; }
+#tool-area .game .ab-part { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#tool-area .game .ab-pile { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 2px; width: 104px; min-height: 92px; }
+#tool-area .game .ab-pile .ab-thing { font-size: 1.5rem; }
+#tool-area .game .ab-basket .grp-a + .grp-b { margin-left: 22px; }
+#tool-area .game .ab-num { font-size: 3rem; font-weight: 800; line-height: 1; }
+#tool-area .game .ab-op { font-size: 2.6rem; font-weight: 800; color: #FFD45C; padding-bottom: 4px; }
+#tool-area .game .ab-q { color: #FFD45C; }
+#tool-area .game .ab-scene.is-right .ab-q { color: #7BD88F; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .ab-scene.is-right .ab-pile-answer .ab-thing { animation: ab-drop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+#tool-area .game .ab-ten { display: grid; grid-template-columns: repeat(5, 60px); grid-auto-rows: 60px; gap: 6px; padding: 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.06); border: 2px solid var(--control-border); }
+#tool-area .game .ab-cell { display: flex; align-items: center; justify-content: center; border: 2px dashed #4A5788; border-radius: 12px; }
+#tool-area .game .ab-cell .ab-thing { font-size: 2.1rem; }
+#tool-area .game .ab-cell .ab-thing.grp-b { animation: ab-drop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+#tool-area .game .ab-hear { min-width: 72px; min-height: 60px; padding: 0 18px; font-size: 1.8rem; border-radius: 999px; }
+#tool-area .game .ab-choices { display: flex; gap: 16px; }
+#tool-area .game .ab-choice { min-width: 84px; min-height: 84px; padding: 0; border-radius: 22px; font-size: 2.8rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #FFD98A, #F0A83C); border: 2px solid #FFF0C8; box-shadow: 0 6px 0 #A8691A; }
+#tool-area .game .ab-choice.is-right { background: linear-gradient(180deg, #8FF0B0, #3CC46E); border-color: #D2FBE0; box-shadow: 0 6px 0 #1C7A42; }
+
 @media (prefers-reduced-motion: reduce) {
   .nebula,
   .stars,
@@ -1420,4 +1453,14 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 @keyframes st-blend {
   0%, 100% { transform: translateY(0); background: #FFD45C; }
   40% { transform: translateY(-14px); background: #7BD88F; }
+}
+
+@keyframes ab-drop {
+  from { transform: translateY(-60px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes ab-lid-off {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(-80px) rotate(-20deg); opacity: 0; }
 }

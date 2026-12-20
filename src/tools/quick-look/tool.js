@@ -4,8 +4,7 @@ import { makeItem, answer, MAX_LEVEL } from './game.js'
 import { createLadder, recordItem } from '../../games/ladder.js'
 import { createGameFrame, mk, mkButton, wiggle, after, ROUND_LENGTH, stopGameAudio } from '../../games/kit.js'
 import { say } from '../../games/speech.js'
-
-const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+import { numberWord } from '../../games/numbers.js'
 
 let ladder = createLadder(MAX_LEVEL)
 let mountedHost = null
@@ -72,7 +71,7 @@ export const quickLookTool = {
       item = res.item
       if (!res.right) {
         wiggle(el)
-        say(NUMBER_WORDS[n] + '? Look again!')
+        say(numberWord(n) + '? Look again!')
         showThings()
         return
       }
@@ -81,7 +80,7 @@ export const quickLookTool = {
       board.classList.add('is-right')
       el.classList.add('is-right')
       look.hidden = true
-      say(NUMBER_WORDS[item.count] + '!')
+      say(numberWord(item.count) + '!')
       ladder = recordItem(ladder, item.wrongTaps === 0)
       done += 1
       frame.setStars(done)

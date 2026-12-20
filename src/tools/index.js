@@ -7,6 +7,7 @@ import { patternPalsTool } from './pattern-pals/tool.js'
 import { fractalTool } from './fractal/tool.js'
 import { soundTrainTool } from './sound-train/tool.js'
 import { quickLookTool } from './quick-look/tool.js'
+import { addItTool } from './add-it/tool.js'
 
 registerTool(timerTool)
 registerTool(lettersTool)
@@ -17,3 +18,4 @@ registerTool(fractalTool)
 // Learning games: they start hidden, and the parent turns them on in settings.
 registerTool(soundTrainTool)
 registerTool(quickLookTool)
+registerTool(addItTool)
