@@ -1,6 +1,9 @@
 // Quick Look: the rules, with no DOM. A few things flash up; the child taps how many she saw.
 // Seeing a small number at a glance (without counting one by one) is the step before adding.
-import { pick, shuffle, sample } from '../../games/random.js'
+import { pick, sample } from '../../games/random.js'
+import { choicesFor } from '../../games/numbers.js'
+
+export { choicesFor }
 
 // layout: 'dice' (the usual dice spots on a 3 by 3 grid), 'scatter' (random spots on that grid)
 // or 'frame' (a ten-frame: two rows of five, filled from the top left).
@@ -30,17 +33,6 @@ export function cellsFor(layout, count, rng) {
   if (layout === 'dice') return DICE[count].slice()
   if (layout === 'scatter') return sample(rng, [0, 1, 2, 3, 4, 5, 6, 7, 8], count).sort((a, b) => a - b)
   return Array.from({ length: count }, (_, i) => i) // ten-frame, in reading order
-}
-
-// Three choices: the answer and two other numbers close to it, smallest first.
-export function choicesFor(answer, rng, lo = 1, hi = 10) {
-  const near = []
-  for (let d = 1; near.length < 6 && d < 10; d++) {
-    if (answer - d >= lo) near.push(answer - d)
-    if (answer + d <= hi) near.push(answer + d)
-  }
-  const others = shuffle(rng, near.slice(0, 4)).slice(0, 2)
-  return [answer, ...others].sort((a, b) => a - b)
 }
 
 export function makeItem(level, rng, avoid = null) {

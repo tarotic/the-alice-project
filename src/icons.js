@@ -14,6 +14,8 @@ export const TOOL_ICONS = Object.freeze({
   fractal: svg('<path d="M3 18L7 12L9 15L12 8L15 15L17 12L21 18"/>'),
   // Quick Look: an eye over three dots.
   'quick-look': svg('<path d="M2 9C5 4 19 4 22 9C19 14 5 14 2 9Z"/><circle cx="12" cy="9" r="2.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>'),
+  // Add-It Basket: a basket with a plus above it.
+  'add-it': svg('<path d="M3 12h18l-2 8H5Z"/><path d="M8 12l3-4M16 12l-3-4"/><path d="M12 2v5M9.5 4.5h5"/>'),
   // Sound Train: an engine and one car, on wheels.
   'sound-train': svg('<rect x="2" y="8" width="9" height="8" rx="1"/><path d="M4 8V5h4v3"/><rect x="13" y="10" width="9" height="6" rx="1"/><path d="M11 14h2"/><circle cx="5" cy="19" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="16" cy="19" r="2"/><circle cx="20" cy="19" r="2"/>'),
 })
