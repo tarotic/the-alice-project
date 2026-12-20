@@ -3,13 +3,16 @@ import { listTools } from './registry.js'
 import { createSwitchState, performSwitch } from './switcher.js'
 import { toolIcon } from './icons.js'
 import { shownTools, nextActive } from './settings.js'
-import { loadChoices, saveChoices } from './settings-store.js'
+import { loadChoices, saveChoices, loadVoiceName, saveVoiceName } from './settings-store.js'
+import { setVoiceName } from './games/speech.js'
 import { mountSettings } from './settings-ui.js'
 
 const bar = document.getElementById('switcher')
 const toolArea = document.getElementById('tool-area')
 let state = createSwitchState()
 let choices = loadChoices()
+let voiceName = loadVoiceName()
+setVoiceName(voiceName)
 const buttons = new Map()
 
 function trySwitch(id) {
@@ -62,6 +65,12 @@ mountSettings({
     choices = next
     saveChoices(choices)
     applyChoices()
+  },
+  getVoiceName: () => voiceName,
+  onVoiceChange(name) {
+    voiceName = name
+    saveVoiceName(name)
+    setVoiceName(name)
   },
 })
 

@@ -3,6 +3,7 @@
 import { SETTINGS_ICON, toolIcon } from './icons.js'
 import { PARENT_HOLD_MS } from './tools/letters/parent-hold.js'
 import { isShown, setShown } from './settings.js'
+import { englishVoices, currentVoiceName, onVoicesChanged, say } from './games/speech.js'
 
 const mk = (tag, cls, text) => {
   const e = document.createElement(tag)
@@ -11,7 +12,7 @@ const mk = (tag, cls, text) => {
   return e
 }
 
-export function mountSettings({ bar, tools, getChoices, onChange }) {
+export function mountSettings({ bar, tools, getChoices, onChange, getVoiceName, onVoiceChange }) {
   const gear = mk('button', 'tab settings-tab')
   gear.type = 'button'
   gear.innerHTML = SETTINGS_ICON
@@ -35,7 +36,44 @@ export function mountSettings({ bar, tools, getChoices, onChange }) {
   const list = mk('div', 'settings-list')
   const done = mk('button', 'settings-done', 'Done')
   done.type = 'button'
-  panel.append(title, help, list, done)
+  // Voice for the games: automatic (a soft female English voice when the device has one) or a pick.
+  const voiceTitle = mk('h2', 'settings-title settings-subtitle', 'Voice')
+  const voiceRow = mk('div', 'settings-voice-row')
+  const voiceSel = mk('select', 'settings-voice')
+  voiceSel.setAttribute('aria-label', 'Voice')
+  const tryIt = mk('button', 'settings-try', '▶')
+  tryIt.type = 'button'
+  tryIt.setAttribute('aria-label', 'Try the voice')
+  voiceRow.append(voiceSel, tryIt)
+  const voiceNote = mk('p', 'settings-help settings-voice-note')
+  panel.append(title, help, list, voiceTitle, voiceRow, voiceNote, done)
+
+  function fillVoices() {
+    const voices = englishVoices()
+    const picked = getVoiceName()
+    const auto = mk('option', '', 'Automatic' + (currentVoiceName() && !picked ? ': ' + currentVoiceName() : ''))
+    auto.value = ''
+    const options = [auto]
+    for (const v of voices) {
+      const o = mk('option', '', v.name)
+      o.value = v.name
+      options.push(o)
+    }
+    voiceSel.replaceChildren(...options)
+    voiceSel.value = picked && voices.some((v) => v.name === picked) ? picked : ''
+    voiceNote.textContent = voices.length <= 1
+      ? 'This device offers one voice to web pages. On Android, change it in the phone settings: Text-to-speech output, then Speech Services by Google, then Install voice data.'
+      : 'Automatic picks a soft female voice when there is one.'
+  }
+  voiceSel.addEventListener('change', () => {
+    onVoiceChange(voiceSel.value || null)
+    fillVoices()
+    say('Hi! Let\'s play.', 'buh, aah, tuh. bat!')
+  })
+  tryIt.addEventListener('click', () => say('Hi! Let\'s play.', 'buh, aah, tuh. bat!'))
+  onVoicesChanged(() => {
+    if (!modal.hidden) fillVoices()
+  })
   modal.append(panel)
   document.body.appendChild(modal)
 
@@ -71,6 +109,7 @@ export function mountSettings({ bar, tools, getChoices, onChange }) {
 
   function open() {
     refresh()
+    fillVoices()
     hint.hidden = true
     modal.hidden = false
     done.focus()

@@ -1084,6 +1084,11 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 .settings-label { flex: 1 1 auto; font-weight: 700; }
 .settings-switch { min-width: 72px; min-height: 48px; border-radius: 999px; font-weight: 800; color: #C9D3F5; background: #252E4F; }
 .settings-switch[aria-checked="true"] { color: #062812; background: #5BE38F; border-color: #B9F5CF; }
+.settings-subtitle { margin-top: 8px; font-size: 1.2rem; }
+.settings-voice-row { display: flex; gap: 10px; align-items: center; }
+.settings-voice { flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 10px; font-size: 1rem; font-family: var(--round-font); color: var(--control-text); background: #252E4F; border: 1px solid var(--control-border); border-radius: 12px; }
+.settings-try { min-width: 56px; min-height: 48px; border-radius: 999px; font-size: 1.2rem; }
+.settings-voice-note { font-size: 0.9rem; }
 .settings-done { min-height: 52px; margin-top: 6px; border-radius: 999px; font-weight: 800; color: #FFFFFF; background: var(--switch-active-bg); border-color: var(--done-text); }
 
 
