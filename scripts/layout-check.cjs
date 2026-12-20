@@ -41,7 +41,8 @@ async function checkTab(page, tab) {
     document.querySelector(`#switcher button:nth-child(${n})`).click()
     const tool = document.getElementById('tool-area')
     const root = document.documentElement
-    const tabs = [...document.querySelectorAll('#switcher button')]
+    // Tabs the parent turned off (hidden) take no space, so only shown tabs are measured.
+    const tabs = [...document.querySelectorAll('#switcher button')].filter((b) => !b.hidden)
     const bottomMost = document.querySelector('.parent') || document.querySelector('#start-btn')
     const r = bottomMost ? bottomMost.getBoundingClientRect() : null
     return {
