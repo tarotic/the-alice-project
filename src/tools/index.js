@@ -8,6 +8,7 @@ import { fractalTool } from './fractal/tool.js'
 import { soundTrainTool } from './sound-train/tool.js'
 import { quickLookTool } from './quick-look/tool.js'
 import { addItTool } from './add-it/tool.js'
+import { soundSafariTool } from './sound-safari/tool.js'
 
 registerTool(timerTool)
 registerTool(lettersTool)
@@ -19,3 +20,4 @@ registerTool(fractalTool)
 registerTool(soundTrainTool)
 registerTool(quickLookTool)
 registerTool(addItTool)
+registerTool(soundSafariTool)

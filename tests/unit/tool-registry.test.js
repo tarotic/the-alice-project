@@ -6,7 +6,7 @@ import '../../src/tools/index.js'
 import { listTools } from '../../src/registry.js'
 import { TOOL_ICONS } from '../../src/icons.js'
 
-const TAB_ORDER = [['timer', 'Timer'], ['letters', 'Letters'], ['shapes', 'Shapes'], ['complex', 'Complex shapes'], ['pattern-pals', 'Patterns'], ['fractal', 'Fractal'], ['sound-train', 'Sound Train'], ['quick-look', 'Quick Look'], ['add-it', 'Add-It Basket']]
+const TAB_ORDER = [['timer', 'Timer'], ['letters', 'Letters'], ['shapes', 'Shapes'], ['complex', 'Complex shapes'], ['pattern-pals', 'Patterns'], ['fractal', 'Fractal'], ['sound-train', 'Sound Train'], ['quick-look', 'Quick Look'], ['add-it', 'Add-It Basket'], ['sound-safari', 'Sound Safari']]
 
 test('tab order and labels match the product order (the only test that pins it)', () => {
   assert.deepEqual(listTools().map((t) => [t.id, t.label]), TAB_ORDER)
