@@ -1086,6 +1086,36 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 .settings-switch[aria-checked="true"] { color: #062812; background: #5BE38F; border-color: #B9F5CF; }
 .settings-done { min-height: 52px; margin-top: 6px; border-radius: 999px; font-weight: 800; color: #FFFFFF; background: var(--switch-active-bg); border-color: var(--done-text); }
 
+
+/* ---------- Learning games: shared frame (src/games/kit.js) ---------- */
+#tool-area .game { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; max-width: 640px; min-height: 100%; }
+#tool-area .game [hidden] { display: none; }
+#tool-area .game .game-stars { display: flex; gap: 8px; font-size: 1.6rem; line-height: 1; }
+#tool-area .game .game-star { color: #2D3866; }
+#tool-area .game .game-star.is-lit { color: #FFD45C; text-shadow: 0 0 12px rgba(255, 212, 92, 0.7); animation: game-star-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .game-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+#tool-area .game .game-next,
+#tool-area .game .game-again { min-width: 96px; min-height: 72px; padding: 0 28px; border-radius: 999px; font-size: 2.2rem; font-weight: 800; color: #062812; background: linear-gradient(180deg, #5BE38F, #24A95C); border: 2px solid #B9F5CF; box-shadow: 0 6px 0 #157A40, 0 0 22px rgba(70, 220, 130, 0.5); animation: next-nudge 1.6s ease-in-out infinite; }
+#tool-area .game .game-finish { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-top: 24px; }
+#tool-area .game .game-finish[hidden] { display: none; }
+#tool-area .game .game-finish-star { font-size: 7rem; line-height: 1; color: #FFD45C; text-shadow: 0 0 30px rgba(255, 212, 92, 0.8); animation: game-finish-star 1.2s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+#tool-area .game .is-wiggle { animation: game-wiggle 0.45s ease-in-out; }
+
+/* ---------- Sound Train ---------- */
+#tool-area .game .st-picture { min-width: 128px; min-height: 128px; padding: 8px; font-size: 5.5rem; line-height: 1; border-radius: 28px; background: rgba(255, 255, 255, 0.06); border: 2px solid var(--control-border); animation: game-float 3s ease-in-out infinite; }
+#tool-area .game .st-train { display: flex; align-items: flex-end; gap: 6px; }
+#tool-area .game .st-engine { font-size: 3.6rem; line-height: 1; }
+#tool-area .game .st-car { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 12px; font-size: 2.6rem; font-weight: 800; color: #0B1026; background: #3A4677; border: 3px dashed #7C8AC0; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.2); }
+#tool-area .game .st-car.is-next { border-color: #FFD45C; animation: game-glow 1.4s ease-in-out infinite; }
+#tool-area .game .st-car.is-filled { background: #FFD45C; border-style: solid; border-color: #FFF0B8; animation: game-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#tool-area .game .st-train.is-blending .st-car { animation: st-blend 0.9s ease-in-out both; }
+#tool-area .game .st-train.is-blending .st-car:nth-child(3) { animation-delay: 0.7s; }
+#tool-area .game .st-train.is-blending .st-car:nth-child(4) { animation-delay: 1.4s; }
+#tool-area .game .st-train.is-blending .st-car:nth-child(5) { animation-delay: 2.1s; }
+#tool-area .game .st-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+#tool-area .game .st-tile { min-width: 76px; min-height: 76px; padding: 0; border-radius: 18px; font-size: 2.6rem; font-weight: 800; color: #0B1026; background: linear-gradient(180deg, #9EC9FF, #5A8EE0); border: 2px solid #D5E6FF; box-shadow: 0 6px 0 #34589B; }
+#tool-area .game .st-tile:active { box-shadow: 0 2px 0 #34589B; }
+
 @media (prefers-reduced-motion: reduce) {
   .nebula,
   .stars,
@@ -1113,6 +1143,7 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
   .reward canvas,
   .ink-modal-panel,
   .settings-panel,
+  #tool-area:not([data-tool="timer"]) .game *,
   .settings-hint,
   #switcher button.settings-tab.is-holding,
   #switcher button.settings-tab.is-holding svg,
@@ -1337,4 +1368,42 @@ body:has(#timer-tool[data-phase="launch"]) .planet-flash {
 @keyframes gear-hold-glow {
   from { box-shadow: 0 0 0 0 rgba(91, 227, 143, 0); }
   to { box-shadow: 0 0 0 4px rgba(91, 227, 143, 0.9), 0 0 18px rgba(91, 227, 143, 0.6); }
+}
+
+@keyframes game-star-pop {
+  from { transform: scale(0.3); }
+  to { transform: scale(1); }
+}
+
+@keyframes game-finish-star {
+  0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes game-wiggle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-4deg); }
+  40% { transform: translateX(8px) rotate(4deg); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes game-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes game-glow {
+  0%, 100% { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.2), 0 0 0 rgba(255, 212, 92, 0); }
+  50% { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.2), 0 0 18px rgba(255, 212, 92, 0.7); }
+}
+
+@keyframes game-pop {
+  from { transform: scale(0.4); }
+  to { transform: scale(1); }
+}
+
+@keyframes st-blend {
+  0%, 100% { transform: translateY(0); background: #FFD45C; }
+  40% { transform: translateY(-14px); background: #7BD88F; }
 }

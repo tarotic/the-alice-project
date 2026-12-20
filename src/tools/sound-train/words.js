@@ -1,0 +1,35 @@
+// Picture words for Sound Train: every letter makes its plain sound (no "sh", no silent letters,
+// no long vowels), so blending the sounds really does make the word.
+export const THREE_LETTER_WORDS = Object.freeze([
+  { word: 'cat', picture: '🐱' },
+  { word: 'dog', picture: '🐶' },
+  { word: 'pig', picture: '🐷' },
+  { word: 'sun', picture: '☀️' },
+  { word: 'bus', picture: '🚌' },
+  { word: 'hat', picture: '🎩' },
+  { word: 'bed', picture: '🛏️' },
+  { word: 'fox', picture: '🦊' },
+  { word: 'bug', picture: '🐛' },
+  { word: 'bat', picture: '🦇' },
+  { word: 'rat', picture: '🐀' },
+  { word: 'hen', picture: '🐔' },
+  { word: 'map', picture: '🗺️' },
+  { word: 'pen', picture: '🖊️' },
+  { word: 'net', picture: '🥅' },
+  { word: 'web', picture: '🕸️' },
+  { word: 'box', picture: '📦' },
+  { word: 'van', picture: '🚐' },
+  { word: 'log', picture: '🪵' },
+  { word: 'nut', picture: '🥜' },
+])
+
+export const FOUR_LETTER_WORDS = Object.freeze([
+  { word: 'frog', picture: '🐸' },
+  { word: 'crab', picture: '🦀' },
+  { word: 'drum', picture: '🥁' },
+  { word: 'flag', picture: '🚩' },
+  { word: 'milk', picture: '🥛' },
+  { word: 'tent', picture: '⛺' },
+  { word: 'nest', picture: '🪺' },
+  { word: 'hand', picture: '✋' },
+])

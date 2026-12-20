@@ -12,6 +12,8 @@ export const TOOL_ICONS = Object.freeze({
   'pattern-pals': svg('<circle cx="7" cy="7" r="4"/><rect x="13" y="3" width="8" height="8" rx="1"/><circle cx="7" cy="17" r="4"/>  <rect x="13" y="13" width="8" height="8" rx="1" stroke-dasharray="2.5 2.5"/>'),
   // Fractal: a zigzag that repeats at a smaller scale.
   fractal: svg('<path d="M3 18L7 12L9 15L12 8L15 15L17 12L21 18"/>'),
+  // Sound Train: an engine and one car, on wheels.
+  'sound-train': svg('<rect x="2" y="8" width="9" height="8" rx="1"/><path d="M4 8V5h4v3"/><rect x="13" y="10" width="9" height="6" rx="1"/><path d="M11 14h2"/><circle cx="5" cy="19" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="16" cy="19" r="2"/><circle cx="20" cy="19" r="2"/>'),
 })
 
 export function toolIcon(id) {
