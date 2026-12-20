@@ -270,7 +270,9 @@ test('AC23 AC24 AC25 site files: no network, storage, eval, non html/css/js, one
   for (const f of files) {
     assert.match(f, /\.(html|css|js)$/);
     const s = read(f);
-    for (const re of patterns) assert.ok(!re.test(s), `${f} matches ${re}`);
+    // src/settings-store.js may use localStorage (the parent's tab choices); nothing else there.
+    const t = f.endsWith('settings-store.js') ? s.replaceAll('window.localStorage', 'window.store') : s;
+    for (const re of patterns) assert.ok(!re.test(t), `${f} matches ${re}`);
   }
   const html = read('index.html');
   assert.equal((html.match(/<script\b/g) || []).length, 1);

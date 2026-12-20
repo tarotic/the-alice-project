@@ -3,13 +3,14 @@ export function createRegistry() {
   return {
     registerTool(tool) {
       if (tool === null || typeof tool !== 'object') throw new Error('tool must be an object')
-      const { id, label, mount, unmount } = tool
+      const { id, label, mount, unmount, startsHidden = false } = tool
       if (typeof id !== 'string' || id === '') throw new Error('tool id must be a non-empty string')
       if (tools.some((t) => t.id === id)) throw new Error('duplicate tool id: ' + id)
       if (typeof label !== 'string' || label.trim() === '') throw new Error('tool label must be non-empty')
       if (typeof mount !== 'function') throw new Error('tool mount must be a function')
       if (typeof unmount !== 'function') throw new Error('tool unmount must be a function')
-      const stored = Object.freeze({ id, label, mount, unmount })
+      if (typeof startsHidden !== 'boolean') throw new Error('tool startsHidden must be a boolean')
+      const stored = Object.freeze({ id, label, mount, unmount, startsHidden })
       tools.push(stored)
       return stored
     },
